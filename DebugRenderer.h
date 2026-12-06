@@ -47,6 +47,8 @@ namespace NS2
 		* \param angle:
 		*/
 		void drawBox(glm::vec4 destRect, ColorRGBA8 color);
+		void drawBox(float x, float y, float w, float h, const ColorRGBA8 color);
+		void drawBox(glm::vec2 pos, float w, float h, const ColorRGBA8 color);
 		/*!
 		* \brief Draw Circle.
 		* \param center: circle center coordinates

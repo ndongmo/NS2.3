@@ -35,30 +35,15 @@ void TileRenderer::render(Level& level, const glm::vec4& box)
 void TileRenderer::renderDebug(Level& level, const glm::vec4& box)
 {
 	const TileGrid& tileGrid = level.getTileGrid();
-	int startX = static_cast<int>(box.x / TILESIZE);
-	int endX = static_cast<int>((box.x + box.z) / TILESIZE);
-	int startY = static_cast<int>(box.y / TILESIZE);
-	int endY = static_cast<int>((box.y + box.w) / TILESIZE);
+	int width = tileGrid.getWidth();
+	int height = tileGrid.getHeight();
+	glm::vec4 destRect(0.0f, 0.0f, TILESIZE, TILESIZE);
 
-	m_lastFrameDrawn++; // Increment the last frame drawn counter
-
-	for (int x = startX; x <= endX; ++x) {
-		for (int y = startY; y <= endY; ++y) {
-			const Tile* tile = tileGrid.getTile(x, y);
-			if (tile && tile->getLastFrameDrawn() != m_lastFrameDrawn) {
-				tile->drawDebug(m_debugRenderer, m_debugColor);
-				tile->setLastFrameDrawn(m_lastFrameDrawn);
-			}
+	for (int i = 0; i < width; i++) {
+		destRect.x = i * TILESIZE;
+		for (int j = 0; j < height; j++) {
+			destRect.y = j * TILESIZE;
+			m_debugRenderer.drawBox(destRect, m_debugColor);
 		}
 	}
-}
-
-void TileRenderer::render(const Tile& tile)
-{
-	tile.draw(m_spriteBatch);
-}
-
-void TileRenderer::renderDebug(const Tile & tile)
-{
-	tile.drawDebug(m_debugRenderer, m_debugColor);
 }

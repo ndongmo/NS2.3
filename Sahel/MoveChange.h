@@ -19,10 +19,8 @@ struct MoveChange
 	/*!
 	* \brief MoveChange constructor.
 	*/
-	MoveChange(float x, float y, float angle, float scaleX, float scaleY, 
-		float r, float g, float b, float alpha) :
-		pos(x, y), angle(angle), scale(scaleX, scaleY),
-		r(r), g(g), b(b), alpha(alpha)
+	MoveChange(float angle, glm::vec2 pos, glm::vec2 scale, glm::vec4 color) :
+		pos(pos), angle(angle), scale(scale), color(color)
 	{}
 
 	/*!
@@ -30,8 +28,7 @@ struct MoveChange
 	 */
 	void reset() { 
 		pos.x = pos.y = angle = scale.x = scale.y = 0.0f;
-		r = g = b = 0;
-		alpha = 0;
+		color.r = color.g = color.b = color.a = 0.0f;
 	}
 	/*!
 	 * \brief Check if the current Move is null.
@@ -40,7 +37,11 @@ struct MoveChange
 	{
 		return pos.x == 0.0f && pos.y == 0.0f && angle == 0.0f &&
 			scale.x == 0.0f && scale.y == 0.0f &&
-			r == 0 && g == 0 && b == 0 && alpha == 0;
+			color.r == 0.0f && color.g == 0.0f && color.b == 0.0f && color.a == 0.0f;
+	}
+	bool isColorNull() const
+	{
+		return color.r == 0.0f && color.g == 0.0f && color.b == 0.0f && color.a == 0.0f;
 	}
 	/*!
 	 * \brief Negate all values.
@@ -50,100 +51,80 @@ struct MoveChange
 		pos = -pos;
 		angle = -angle;
 		scale = -scale;
-		r = -r;
-		g = -g;
-		b = -b;
-		alpha = -alpha;
+		color = -color;
 	}
 
 	bool operator == (const MoveChange& m)
 	{
-		return pos.x == m.pos.x && pos.y == m.pos.y && angle == m.angle && 
-			scale.x == m.scale.x && scale.y == m.scale.y && r == m.r && 
-			g == m.g && b == m.b && alpha == m.alpha;
+		return pos == m.pos && angle == m.angle && 
+			scale == m.scale && color == m.color;
 	}
 	bool operator != (const MoveChange& m)
 	{
-		return pos.x != m.pos.x || pos.y != m.pos.y || angle != m.angle ||
-			scale.x != m.scale.x || scale.y != m.scale.y || r != m.r ||
-			g != m.g || b != m.b || alpha != m.alpha;
+		return pos != m.pos || angle != m.angle ||
+			scale != m.scale || color != m.color;
 	}
 
 	void operator /= (const MoveChange& m)
 	{
-		pos.x /= m.pos.x; pos.y /= m.pos.y; angle /= m.angle;
-		scale.x /= m.scale.x; scale.y /= m.scale.y;
-		r /= m.r; g /= m.g; b /= m.b; alpha /= m.alpha;
+		pos /= m.pos; angle /= m.angle;
+		scale /= m.scale; color /= m.color;
 	}
 	void operator *= (const MoveChange& m)
 	{
-		pos.x *= m.pos.x; pos.y *= m.pos.y; angle *= m.angle;
-		scale.x *= m.scale.x; scale.y *= m.scale.y;
-		r *= m.r; g *= m.g; b *= m.b; alpha *= m.alpha;
+		pos *= m.pos; angle *= m.angle;
+		scale *= m.scale; color *= m.color;
 	}
 	void operator -= (const MoveChange& m)
 	{
-		pos.x -= m.pos.x; pos.y -= m.pos.y; angle -= m.angle;
-		scale.x -= m.scale.x; scale.y -= m.scale.y;
-		r -= m.r; g -= m.g; b -= m.b; alpha -= m.alpha;
+		pos -= m.pos; angle -= m.angle;
+		scale -= m.scale; color -= m.color;
 	}
 	void operator += (const MoveChange& m)
 	{
-		pos.x += m.pos.x; pos.y += m.pos.y; angle += m.angle;
-		scale.x += m.scale.x; scale.y += m.scale.y;
-		r += m.r; g += m.g; b += m.b; alpha += m.alpha;
+		pos += m.pos; angle += m.angle;
+		scale += m.scale; color += m.color;
 	}
 
 	MoveChange operator + (float i) const
 	{
-		return MoveChange(pos.x + i, pos.y + i, angle + i,
-			scale.x + i, scale.y + i, r + i, g + i, b + i, alpha + i);
+		return MoveChange(angle + i, pos + i, scale + i, color + i);
 	}
 	MoveChange operator - (float i) const
 	{
-		return MoveChange(pos.x - i, pos.y - i, angle - i,
-			scale.x - i, scale.y - i, r - i, g - i, b - i, alpha - i);
+		return MoveChange(angle - i, pos - i, scale - i, color - i);
 	}
 	MoveChange operator * (float i) const
 	{
-		return MoveChange(pos.x * i, pos.y * i, angle * i,
-			scale.x * i, scale.y * i, r * i, g * i, b * i, alpha * i);
+		return MoveChange(angle * i, pos * i, scale * i, color * i);
 	}
 	MoveChange operator / (float i) const
 	{
-		return MoveChange(pos.x / i, pos.y / i, angle / i,
-			scale.x / i, scale.y / i, r / i, g / i, b / i, alpha / i);
+		return MoveChange(angle / i, pos / i, scale / i, color / i);
 	}
 	MoveChange operator + (const MoveChange& m) const
 	{
-		return MoveChange(pos.x + m.pos.x, pos.y + m.pos.y, angle + m.angle, scale.x + m.scale.x,
-			scale.y + m.scale.y, r + m.r, g + m.g, b + m.b, alpha + m.alpha);
+		return MoveChange(angle + m.angle, pos + m.pos, scale + m.scale, color + m.color);
 	}
 	MoveChange operator - (const MoveChange& m) const
 	{
-		return MoveChange(pos.x - m.pos.x, pos.y - m.pos.y, angle - m.angle, scale.x - m.scale.x,
-			scale.y - m.scale.y, r - m.r, g - m.g, b - m.b, alpha - m.alpha);
+		return MoveChange(angle - m.angle, pos - m.pos, scale - m.scale, color - m.color);
 	}
 	MoveChange operator - () const // unary minus
 	{
-		return MoveChange(-pos.x, -pos.y, -angle, -scale.x, -scale.y, -r, -g, -b, -alpha);
+		return MoveChange(-angle, -pos, -scale, -color);
 	}
 	MoveChange operator * (const MoveChange& m) const
 	{
-		return MoveChange(pos.x * m.pos.x, pos.y * m.pos.y, angle * m.angle, scale.x * m.scale.x,
-			scale.y * m.scale.y, r * m.r, g * m.g, b * m.b, alpha * m.alpha);
+		return MoveChange(angle * m.angle, pos * m.pos, scale * m.scale, color * m.color);
 	}
 	MoveChange operator / (const MoveChange& m) const
 	{
-		return MoveChange(pos.x / m.pos.x, pos.y / m.pos.y, angle / m.angle, scale.x / m.scale.x,
-			scale.y / m.scale.y, r / m.r, g / m.g, b / m.b, alpha / m.alpha);
+		return MoveChange(angle / m.angle, pos / m.pos, scale / m.scale, color / m.color);
 	}
 
-	glm::vec2 pos { 0.0f, 0.0f };	/* Coordinate x and y */
-	glm::vec2 scale{ 0.0f, 0.0f };	/* Scale x and y */
-	float angle = 0.0f;				/* Angle */
-	float r = 0;					/* red color value */
-	float g = 0;					/* green color value */
-	float b = 0;					/* blue color value */
-	float alpha = 0;				/* alpha color value */
+	float angle = 0.0f;							/* Angle */
+	glm::vec2 pos { 0.0f, 0.0f };				/* Coordinate x and y */
+	glm::vec2 scale{ 0.0f, 0.0f };				/* Scale x and y */
+	glm::vec4 color{ 0.0f, 0.0f, 0.0f, 0.0f };	/* Color RGBA */
 };

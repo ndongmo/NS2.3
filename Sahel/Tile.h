@@ -11,21 +11,23 @@
 
 #include "Types.h"
 #include "IDraw.h"
-#include "IFileManager.h"
+#include "IComponent.h"
 
 #include <CoreTypes.h>
 
 class ObjectLoader;
 class ObjectSaver;
 class TileEditor;
+class LevelEditor;
 
 const float TILESIZE = 64.0f;
 
-class Tile : public IDraw, public IFileManager
+class Tile : public IComponent
 {
 	friend ObjectLoader;
 	friend ObjectSaver;
 	friend TileEditor;
+	friend LevelEditor;
 
 public:
 	Tile();
@@ -33,12 +35,12 @@ public:
 	virtual void drawDebug(NS2::DebugRenderer& debugRender, const NS2::ColorRGBA8& color) const override;
 
 	/* SETTERS */
-	void setTexWidth(float width) { 
-		m_uvRect.z = width; 
+	void setTexWidth(int width) { 
+		m_uvRect.z = static_cast<float>(width);
 		m_destRect.z = width * TILESIZE;
 	}
-	void setTexHeight(float height) { 
-		m_uvRect.w = height; 
+	void setTexHeight(int height) { 
+		m_uvRect.w = static_cast<float>(height);
 		m_destRect.w = height * TILESIZE;
 	}
 	void setMaterial(MaterialType material) { m_material = material; }
@@ -49,8 +51,8 @@ public:
 	void setLastFrameDrawn(unsigned int frame) const { m_lastFrameDrawn = frame; }
 
 	/* GETTERS */
-	float getTexWidth() const { return m_uvRect.z; }
-	float getTexHeight() const { return m_uvRect.w; }
+	int getTexWidth() const { return static_cast<int>(m_uvRect.z); }
+	int getTexHeight() const { return static_cast<int>(m_uvRect.w); }
 	int getPosX() const { return (int)(m_destRect.x / TILESIZE); }
 	int getPosY() const { return (int)(m_destRect.y / TILESIZE); }
 	float getX() const { return m_destRect.x; }

@@ -109,22 +109,6 @@ void Body::applyForces(float deltaTime)
 		m_needUpdate = true;
 	}
 }
-int Body::getParentPart(unsigned int partIndex) const
-{
-	for (auto& j : m_joints) {
-		if (j.child == partIndex)
-			return j.parent;
-	}
-	return -1;
-}
-int Body::getParentJoint(unsigned int partIndex) const
-{
-	for (auto& j : m_joints) {
-		if (j.child == partIndex)
-			return j.index;
-	}
-	return -1;
-}
 float Body::getDepth() const
 {
 	float depth = DepthType::DEPTH_GROUND;
@@ -151,6 +135,14 @@ glm::vec2 Body::getPos() const
 glm::vec2 Body::getMidleFacePoint() const
 {
 	return (getRealShape().getPos(NS2::BR) + getRealShape().getPos(NS2::TR)) / 2.0f;
+}
+int Body::getOppositeJoint(int jointIndex) const
+{
+	int opposite = m_parts[m_joints[jointIndex].child].getOppositePart();
+	if (opposite >= 0) {
+		opposite = m_parts[opposite].m_parentJoint;
+	}
+	return opposite;
 }
 #pragma endregion 
 
@@ -247,16 +239,19 @@ void Body::move(const Move2D& m)
 void Body::move(unsigned int jointIndex, float x, float y, float angle)
 {
 	Move2D m(x, y, angle);
-	m_joints[jointIndex].correctValue(m);
+	m_joints[jointIndex].incrValue(m);
 
 	float orientation = m_orientation + m_joints[jointIndex].angle + getAngle();
 	float cosAngle = cos(orientation);
 	float sinAngle = sin(orientation);
-	float mx = m.pos.x;
+
+	glm::vec2 parentScale = m_parts[m_joints[jointIndex].parent].getScale();
+	float mx = m.pos.x * parentScale.x;
+	float my = m.pos.y * parentScale.y;
 
 	m.a = m.a;
-	m.pos.x = mx * cosAngle - m.pos.y * sinAngle;
-	m.pos.y = mx * sinAngle + m.pos.y * cosAngle;
+	m.pos.x = mx * cosAngle - my * sinAngle;
+	m.pos.y = mx * sinAngle + my * cosAngle;
 
 	m_joints[jointIndex].point += m.pos;
 
@@ -264,16 +259,25 @@ void Body::move(unsigned int jointIndex, float x, float y, float angle)
 }
 void Body::move(unsigned int jointIndex, const MoveChange& mc)
 {
-	// scaling and rotating do not work yet!!!
-	if ((mc.scale.x != 0 || mc.scale.y != 0) && mc.angle == 0) {
-		incrScale(m_joints[jointIndex].child, mc.scale);
+	const bool hasScale = (mc.scale.x != 0.0f || mc.scale.y != 0.0f) &&
+		(mc.angle == 0.0f || mc.scale.x == mc.scale.y);
+	const bool hasMove = (mc.pos.x != 0.0f || mc.pos.y != 0.0f || mc.angle != 0.0f);
+
+	if (mc.scale.x < 0.0f || mc.scale.y < 0.0f) {
+		if (hasMove) move(jointIndex, mc.pos.x, mc.pos.y, mc.angle);
+		if (hasScale) incrScale(m_joints[jointIndex].child, mc.scale);
 	}
-	else if (mc.pos.x != 0 || mc.pos.y != 0 || mc.angle != 0) {
-		move(jointIndex, mc.pos.x, mc.pos.y, mc.angle);
+	else {
+		if (hasScale) incrScale(m_joints[jointIndex].child, mc.scale);
+		if (hasMove) move(jointIndex, mc.pos.x, mc.pos.y, mc.angle);
 	}
-	if (mc.r != 0 || mc.g != 0 || mc.b != 0 || mc.alpha != 0) {
-		m_parts[m_joints[jointIndex].child].incrColor((int16_t)mc.r, 
-			(int16_t)mc.g, (int16_t)mc.b, (int16_t)mc.alpha);
+
+	if (mc.color.r != 0.0f || mc.color.g != 0.0f || mc.color.b != 0.0f || mc.color.a != 0.0f) {
+		m_parts[m_joints[jointIndex].child].incrColor(
+			static_cast<int16_t>(mc.color.r),
+			static_cast<int16_t>(mc.color.g),
+			static_cast<int16_t>(mc.color.b),
+			static_cast<int16_t>(mc.color.a));
 	}
 }
 
@@ -328,16 +332,24 @@ void Body::rotate(unsigned int partIndex, float angle, glm::vec2 pos)
 }
 void Body::scale(unsigned int partIndex, glm::vec2 value)
 {
+	glm::vec2 oldCenter = m_parts[partIndex].m_shape.getCenter();
 	m_parts[partIndex].scale(value);
 
 	if (m_parts[partIndex].m_parentJoint >= 0) {
-		m_joints[m_parts[partIndex].m_parentJoint].point =
-			MathUtils::scale(m_joints[m_parts[partIndex].m_parentJoint].point, m_parts[partIndex].m_shape.getCenter(), value);
-	}
+		glm::vec2 pivot = m_joints[m_parts[partIndex].m_parentJoint].point;
+		glm::vec2 offset = pivot - MathUtils::scale(pivot, oldCenter, value);
+		m_parts[partIndex].incrPos(offset);
 
-	for (auto& j : m_parts[partIndex].m_joints) {
-		scale(m_joints[j].child, value, m_parts[partIndex].m_shape.getCenter());
-		m_joints[j].point = MathUtils::scale(m_joints[j].point, m_parts[partIndex].m_shape.getCenter(), value);
+		for (auto& j : m_parts[partIndex].m_joints) {
+			scale(m_joints[j].child, value, pivot);
+			m_joints[j].point = MathUtils::scale(m_joints[j].point, pivot, value);
+		}
+	}
+	else {
+		for (auto& j : m_parts[partIndex].m_joints) {
+			scale(m_joints[j].child, value, oldCenter);
+			m_joints[j].point = MathUtils::scale(m_joints[j].point, oldCenter, value);
+		}
 	}
 }
 void Body::scale(unsigned int partIndex, glm::vec2 value, glm::vec2 pos)
@@ -437,41 +449,6 @@ void Body::incrPos(glm::vec2 offset)
 		incrPos(0, offset);
 	}
 	m_shape.incrPos(offset);
-}
-
-void Body::setPos(glm::vec2 pos)
-{
-	incrPos(pos - getPos());
-}
-
-void Body::setCenter(glm::vec2 center)
-{
-	incrPos(center - getCenter());
-}
-
-void Body::setAngle(float angle)
-{
-	angle = angle - getAngle();
-
-	if (!m_parts.empty()) {
-		rotate(0, angle);
-
-		if (m_shape.getType() == Shape2DType::BOX)
-			updateBox();
-		else
-			m_shape.setAngle(angle, m_parts[0].getShape().getCenter());
-	}
-	else {
-		m_shape.setAngle(angle);
-	}
-}
-
-void Body::setScale(glm::vec2 value)
-{
-	value = value / getScale();
-	if (!m_parts.empty()) {
-		scale(0, value);
-	}
 }
 
 void Body::rotate(float angle)

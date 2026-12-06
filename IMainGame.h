@@ -83,7 +83,7 @@ namespace NS2
 		GameWindow& getWindow() { return m_window; }
 		Gui& getGui() { return m_gui; }
 		float getFps() const { return m_limiter.getFPS(); }
-		float getElapsedTime() const { return m_limiter.getFrameTime() / 1000.0f; }
+		float getElapsedTime() const { return m_limiter.getElapsedTime(); }
 
 	protected:
 		/** @brief Steps game state trackers forward by utilizing frame delta values. */

@@ -48,12 +48,12 @@ bool TileEditor::save()
 
 void TileEditor::draw(TileRenderer& tileRenderer, const glm::vec4& box)
 {
-	tileRenderer.render(m_tile);
+	tileRenderer.draw(m_tile);
 }
 
 void TileEditor::drawDebug(TileRenderer& tileRenderer, const glm::vec4& box)
 {
-	tileRenderer.renderDebug(m_tile);
+	tileRenderer.drawDebug(m_tile);
 }
 
 void TileEditor::getInfo(std::string& name, glm::vec2& pos, glm::vec2& size, glm::vec2& scale, float& angle)

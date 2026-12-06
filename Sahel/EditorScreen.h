@@ -30,8 +30,6 @@ public:
 
 	virtual int getPreviousSCreenIndex() const override;
 
-	Level& getLevel() { return m_level; }
-	NS2::Camera& getCamera() { return m_camera; }
 	GameRenderer& getGameRenderer() { return m_renderer; }
 	ObjectManager& getObjectManager() { return m_objManager; }
 
@@ -45,7 +43,6 @@ private:
 
 	EditorGui m_editorGui; /**< Editor GUI instance */
 
-	Level m_level;
 	ObjectManager m_objManager;
 	PhysicsEngine m_physicEng;
 	GameRenderer m_renderer;

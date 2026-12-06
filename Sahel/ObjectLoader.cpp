@@ -7,6 +7,10 @@
 #include "Tile.h"
 #include "Light.h"
 #include "Entity.h"
+#include "Particle.h"
+#include "PartClip.h"
+#include "BodyClip.h"
+#include "TransitionClip.h"
 #include "Level.h"
 #include <Logger.h>
 #include <TileSheet.h>
@@ -20,48 +24,38 @@ ObjectLoader::ObjectLoader(NS2::ResourceManager& rsrcManager, ObjectManager& obj
 bool ObjectLoader::load(const json& j, Level& l)
 {
 	try {
+		l.clear();
+
 		l.m_name = j.at("name").get<std::string>();
 		l.m_path = j.at("path").get<std::string>();
-		l.m_ambientColor = j.at("ambientColor").get<glm::vec3>();
-
-		size_t nbLights = j.at("lights").size();
-		size_t nbEntities = j.at("entities").size();
-		l.m_lights.resize(nbLights);
-		l.m_entities.reserve(nbEntities);
-
-		for (int i = 0; i < nbLights; ++i) {
-			l.m_lights[i] = std::make_unique<Light>();
-			l.m_lights[i]->m_index = i;
-		}
 
 		int width = j.at("width").get<int>();
 		int height = j.at("height").get<int>();
-		l.m_tileGrid.init(width, height);
+		l.init(width, height, m_rsrcManager);
+		
+		l.m_weather.setTime(j.at("w_time").get<float>());
+		l.m_weather.setDynamic(j.at("w_dynamic").get<bool>());
+		l.m_weather.setAmbient(j.at("w_ambient").get<glm::vec3>());
 
-		for (const auto& tile : j.at("tiles")) {
+		for (const auto& tile : j.value("tiles", json::array())) {
 			std::unique_ptr<Tile> t = m_objManager.loadUnique<Tile>(tile.at("path").get<std::string>());
 			t->setPosX(tile.at("x").get<int>());
 			t->setPosY(tile.at("y").get<int>());
-			t->setTexWidth(tile.at("width").get<float>());
-			t->setTexHeight(tile.at("height").get<float>());
+			t->setTexWidth(tile.at("width").get<int>());
+			t->setTexHeight(tile.at("height").get<int>());
 			l.m_tileGrid.addTile(std::move(t));
 		}
-
-		for (const auto& light : j.at("lights")) {
-			int idx = light.at("index").get<int>();
-			Light* lgt = l.m_lights[idx].get();
-			m_objManager.loadUnique<Light>(light.at("path").get<std::string>(), lgt);
-			
-			lgt->m_shape.setPos(light.at("pos").get<glm::vec2>());
-			lgt->m_shape.scale(light.at("scale").get<glm::vec2>());
-			lgt->m_active = light.value("active", lgt->m_active);
-			lgt->m_index = idx;
+		for (const auto& light : j.value("lights", json::array())) {
+			Light& obj = loadComponent<Light>(light, l);
+			obj.m_active = light.value("active", obj.m_active);
 		}
-
-		for (const auto& entity : j.at("entities")) {
-			int idx = entity.at("index").get<int>();
-			EntityID id = entity.at("id").get<EntityID>();
-			// to do: load entity from path and set its index and id
+		for (const auto& sprite : j.value("sprites", json::array())) {
+			loadComponent<Sprite>(sprite, l);
+		}
+		for (const auto& emitter : j.value("emitters", json::array())) {
+			Emitter& obj = loadComponent<Emitter>(emitter, l);
+			obj.pos = emitter.at("pos").get<glm::vec2>();
+			obj.sizeRange = emitter.at("size").get<glm::vec2>();
 		}
 
 		return true;
@@ -95,13 +89,26 @@ bool ObjectLoader::load(const json& j, Entity& e)
 bool ObjectLoader::load(const json& j, Light& l)
 {
 	try {
-		l.setPath(j.at("path").get<std::string>());
-		l.m_color = j.at("color").get<NS2::ColorRGBA8>();
-		l.m_texture = m_rsrcManager.getTexture(j.at("texture").get<std::string>());
-
-		Shape2DType type = j.at("shape").get<Shape2DType>();
 		glm::vec2 dims = j.at("dims").get<glm::vec2>();
-		l.m_shape.init(type, 0.0f, 0.0f, dims.x, dims.y);
+		l.m_path = j.at("path").get<std::string>();
+		l.m_shape.initRotatedBox(0.0f, 0.0f, dims.x, dims.y, 0.0f);
+		load(j.at("sheet"), l.m_sheet);
+
+		return true;
+	}
+	catch (const std::exception& e) {
+		logE << "ObjectLoader[Light]: " << e.what() << "\n" << j.dump(4) << std::endl;
+	}
+	return false;
+}
+
+bool ObjectLoader::load(const json& j, Sprite& s)
+{
+	try {
+		glm::vec2 dims = j.at("dims").get<glm::vec2>();
+		s.m_path = j.at("path").get<std::string>();
+		s.m_shape.initRotatedBox(0.0f, 0.0f, dims.x, dims.y, 0.0f);
+		load(j.at("sheet"), s.m_sheet);
 
 		return true;
 	}
@@ -254,3 +261,107 @@ bool ObjectLoader::load(const json& j, NS2::TileSheet& ts)
 	}
 	return false;
 }
+
+bool ObjectLoader::load(const json& j, Emitter& e)
+{
+	try {
+		std::string path = j.at("texture").get<std::string>();
+		e.texture = nullptr;
+		if (!path.empty()) {
+			e.texture = m_rsrcManager.getTexture(path);
+		}
+		e.light = j.at("light").get<bool>();
+		e.angle = j.at("angle").get<float>();
+		e.life = j.at("life").get<float>();
+		e.angleFlow = j.at("angleFlow").get<float>();
+		e.emitLife = j.at("emitLife").get<float>();
+		e.emitStep = j.at("emitStep").get<float>();
+		e.texDims = j.at("texDims").get<glm::ivec2>();
+		e.depthRange = j.at("depth").get<glm::ivec2>();
+		e.emitRange = j.at("emitRange").get<glm::ivec2>();
+		e.sizeRange = j.at("size").get<glm::vec2>();
+		e.velXRange = j.at("velX").get<glm::vec2>();
+		e.velYRange = j.at("velY").get<glm::vec2>();
+		e.startColor = j.at("startColor").get<NS2::ColorRGBA8>();
+		e.endColor = j.at("endColor").get<NS2::ColorRGBA8>();
+		e.m_path = j.at("path").get<std::string>();
+
+		return true;
+	}
+	catch (const std::exception& e) {
+		logE << "ObjectLoader[TileSheet]: " << e.what() << "\n" << j.dump(4) << std::endl;
+	}
+	return false;
+}
+
+bool ObjectLoader::load(const json& j, AnimClip& ac)
+{
+	ac.m_path = j.at("path").get<std::string>();
+	ac.m_back = j.at("back").get<bool>();
+	ac.m_repeat = j.at("repeat").get<int>();
+	ac.m_alternate = j.at("alternate").get<bool>();
+
+	for (const auto& move : j.value("moves", json::array())) {
+		StepData step;
+		step.back = move.at("back").get<bool>();
+		step.circular = move.at("circular").get<bool>();
+		step.oriented = move.at("oriented").get<bool>();
+		step.repeat = move.at("repeat").get<int>();
+		step.duration = move.at("duration").get<float>();
+		step.backDuration = move.at("backDuration").get<float>();
+		for (const auto& track : move.value("tracks", json::array())) {
+			TrackData t;
+			t.id = track.at("id").get<int16_t>();
+			t.startTime = track.at("startTime").get<float>();
+			t.startBackTime = track.at("startBackTime").get<float>();
+			t.duration = track.at("duration").get<float>();
+			t.backDuration = track.at("backDuration").get<float>();
+			t.target = track.at("target").get<MoveChange>();
+			step.tracks.push_back(t);
+		}
+		ac.m_moves.push_back(step);
+	}
+
+	return true;
+}
+
+bool ObjectLoader::load(const json& j, PartClip& pac)
+{
+	try {
+		load(j, static_cast<AnimClip&>(pac));
+		pac.m_blocking = j.at("blocking").get<bool>();
+		pac.m_backDuration = j.at("backDuration").get<float>();
+		pac.m_bodyType = j.at("bodyType").get<BodyType>();
+		pac.m_rightAnim = j.at("rightAnim").get<bool>();
+		return true;
+	}
+	catch (const std::exception& e) {
+		logE << "ObjectLoader[PartClip]: " << e.what() << "\n" << j.dump(4) << std::endl;
+	}
+	return false;
+}
+
+template <std::derived_from<IComponent> T>
+T& ObjectLoader::loadComponent(const json& j, Level& l) {
+	int index = j.at("index").get<int>();
+	T& obj = l.createComponent<T>();
+
+	assert(obj.m_index == index);
+	m_objManager.loadUnique<T>(j.at("path").get<std::string>(), obj);
+
+	obj.m_index = index;
+
+	if (obj.getIBody() != nullptr) { //the order is important!
+		obj.getIBody()->scale(j.at("scale").get<glm::vec2>());
+		obj.getIBody()->rotate(j.at("angle").get<float>());
+		obj.getIBody()->setPos(j.at("pos").get<glm::vec2>());
+	}
+
+	return obj;
+}
+
+// Explicitly instantiate for each component type used in ObjectLoader.cpp:
+template Entity& ObjectLoader::loadComponent<Entity>(const json&, Level&);
+template Light& ObjectLoader::loadComponent<Light>(const json&, Level&);
+template Sprite& ObjectLoader::loadComponent<Sprite>(const json&, Level&);
+template Emitter& ObjectLoader::loadComponent<Emitter>(const json&, Level&);

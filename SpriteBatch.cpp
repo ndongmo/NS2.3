@@ -166,7 +166,9 @@ namespace NS2
 
 	void SpriteBatch::draw(const std::vector<glm::vec2>& points, const NS2::TileSheet& tileSheet)
 	{
-		m_glyphs.emplace_back(points, tileSheet.getUvRect(), tileSheet.texture->id, tileSheet.depth, tileSheet.color);
+		if (tileSheet.texture != nullptr) {
+			m_glyphs.emplace_back(points, tileSheet.getUvRect(), tileSheet.texture->id, tileSheet.depth, tileSheet.color);
+		}
 	}
 
 	void SpriteBatch::draw(glm::vec4 destRect, glm::vec4 uvRect, GLubyte depth, GLuint textureID, ColorRGBA8 color)

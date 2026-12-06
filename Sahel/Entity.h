@@ -13,7 +13,7 @@
 #include "Body.h"
 #include "Types.h"
 #include "MoveChange.h"
-#include "IFileManager.h"
+#include "IComponent.h"
 
 #include <glm/glm.hpp>
 #include <string>
@@ -27,7 +27,7 @@ class Sensor;
 class Agent;
 struct ActionDialog;
 
-class Entity : public IDraw, public IFileManager
+class Entity : public IComponent
 {
 	friend ObjectLoader;
 	friend ObjectSaver;
@@ -43,12 +43,6 @@ public:
 	* \return the output stream with the entity description
 	*/
 	friend std::ostream& operator<<(std::ostream& os, const Entity& e);
-	/*!
-	* \brief Check the entity type.
-	* \param type : type to check
-	* \return true if entity type equal to the param type
-	*/
-	bool isType(EntityType type);
 	/*!
 	* \brief Reset an entity.
 	*/
@@ -131,11 +125,11 @@ public:
 	virtual bool isPlayer() { return false; }
 	virtual bool canInteract() const { return m_interact; }
 	virtual bool checkActive(Level& level) { return m_active; }
+	virtual const ITransform* getIBody() const override { return &m_body; }
 
 	bool isStatic() const { return m_state == EntityState::STATIC; }
 
 	/* SETTERS */
-	void setLevelIndex(int index) { m_levelIndex = index; }
 	void setNodeIndex(int index) { m_nodeIndex = index; }
 	void setEngineIndex(int index) { m_engineIndex = index; }
 	void setQuestIndex(int index) { m_questIndex = index; }
@@ -147,7 +141,6 @@ public:
 	void setActive(bool active) { m_active = active; }
 
 	/* GETTERS */
-	int getLevelIndex() const { return m_levelIndex; }
 	int getNodeIndex() const { return m_nodeIndex; }
 	int getEngineIndex() const { return m_engineIndex; }
 	int getQuestIndex() const { return m_questIndex; }
@@ -160,16 +153,18 @@ public:
 	long getFilter() const { return m_filter; }
 	EntityState getState() const { return m_state; }
 
+	Body& getBody() { return m_body; }
 	const Body& getBody() const { return m_body; }
 	const Shape2D& getShape() const { return m_body.getShape(); }
 
 protected:
+	virtual ITransform* getIBody() override { return &m_body; }
+
 	bool m_active = true;		/* active or not */
 	bool m_alive = true;		/* Entity is alive */
 	bool m_collide = true;		/* can collide? */
 	bool m_resurrect = false;	/* can resurrect? */
 	bool m_interact = false;	/* can interact? */
-	int m_levelIndex = -1;		/* Index of the current entity in the level */
 	int m_nodeIndex = -1;		/* Index of the current body node in the tree structure */
 	int m_engineIndex = -1;		/* Index of the current body node in the physics engine */
 	int m_questIndex = -1;		/* Index of the bound quest */
@@ -178,5 +173,5 @@ protected:
 	Body m_body;									/* Entity body */
 	EntityState m_state = EntityState::STATIC;		/* State of the entity */
 	EntityID m_type = EntityID::ID_ENTITY;			/* Entity type */
-	long m_filter = EntityID::ID_NONE;				/* Collision mask bits */
+	uint32_t m_filter = EntityID::ID_NONE;			/* Collision mask bits */
 };

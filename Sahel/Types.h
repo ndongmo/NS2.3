@@ -362,34 +362,44 @@ enum EntityType {
 };
 
 /*!
- * \brief Entity identifier.
+ * \brief Entity identifier bitmasks.
  */
-enum EntityID
+enum EntityID : uint32_t
 {
-	ID_AGENT =			0xff000000,			// 1111 1111 0000 0000 0000 0000 0000 0000
-	ID_PLAYER =			0xc0000000,			// 1100 0000 0000 0000 0000 0000 0000 0000
-	ID_NPC =			0x30000000,			// 0011 0000 0000 0000 0000 0000 0000 0000
-	ID_ENEMY =			0x0C000000,			// 0000 1100 0000 0000 0000 0000 0000 0000
-	ID_WEAPON =			0x00ff0000,			// 0000 0000 1111 1111 0000 0000 0000 0000
-	ID_WFIST =			0x00800000,			// 0000 0000 1000 0000 0000 0000 0000 0000
-	ID_WSTRIKE =		0x00400000,			// 0000 0000 0100 0000 0000 0000 0000 0000
-	ID_WTHROW =			0x00200000,			// 0000 0000 0010 0000 0000 0000 0000 0000
-	ID_WSHIELD =		0x00100000,			// 0000 0000 0001 0000 0000 0000 0000 0000
-	ID_WLIGHT =			0x00080000,			// 0000 0000 0000 1000 0000 0000 0000 0000
-	ID_OBJECT =			0x0000fff0,			// 0000 0000 0000 0000 1111 1111 1111 0000
-	ID_DECOR =			0x00008000,			// 0000 0000 0000 0000 1000 0000 0000 0000
-	ID_PICKABLE =		0x00004000,			// 0000 0000 0000 0000 0100 0000 0000 0000
-	ID_COFFER =			0x00002000,			// 0000 0000 0000 0000 0010 0000 0000 0000
-	ID_TRAP =			0x00001000,			// 0000 0000 0000 0000 0001 0000 0000 0000
-	ID_LIFT =			0x00000800,			// 0000 0000 0000 0000 0000 1000 0000 0000
-	ID_DOOR =			0x00000400,			// 0000 0000 0000 0000 0000 0100 0000 0000
-	ID_ACTIVATOR =		0x00000200,			// 0000 0000 0000 0000 0000 0010 0000 0000
-	ID_LAMP =			0x00000100,			// 0000 0000 0000 0000 0000 0001 0000 0000
-	ID_DIVERS =			0x0000000f,			// 0000 0000 0000 0000 0000 0000 0000 1111
-	ID_SENSOR =			0x00000008,			// 0000 0000 0000 0000 0000 0000 0000 1000
-	ID_THROW =			0x00000004,			// 0000 0000 0000 0000 0000 0000 0000 0100
-	ID_ENTITY =			0xffffffff,
-	ID_NONE =			0x00000000
+	ID_NONE = 0u,
+
+	// Agents
+	ID_PLAYER = 1u << 31,
+	ID_NPC = 1u << 30,
+	ID_ENEMY = 1u << 29,
+	ID_AGENT = ID_PLAYER | ID_NPC | ID_ENEMY,
+
+	// Weapons
+	ID_WFIST = 1u << 23,
+	ID_WSTRIKE = 1u << 22,
+	ID_WTHROW = 1u << 21,
+	ID_WSHIELD = 1u << 20,
+	ID_WLIGHT = 1u << 19,
+	ID_WEAPON = ID_WFIST | ID_WSTRIKE | ID_WTHROW | ID_WSHIELD | ID_WLIGHT,
+
+	// Objects
+	ID_DECOR = 1u << 15,
+	ID_PICKABLE = 1u << 14,
+	ID_COFFER = 1u << 13,
+	ID_TRAP = 1u << 12,
+	ID_LIFT = 1u << 11,
+	ID_DOOR = 1u << 10,
+	ID_ACTIVATOR = 1u << 9,
+	ID_LAMP = 1u << 8,
+	ID_OBJECT = ID_DECOR | ID_PICKABLE | ID_COFFER | ID_TRAP |
+				ID_LIFT | ID_DOOR | ID_ACTIVATOR | ID_LAMP,
+
+	// Misc / Divers
+	ID_SENSOR = 1u << 3,
+	ID_THROW = 1u << 2,
+	ID_DIVERS = ID_SENSOR | ID_THROW,
+
+	ID_ENTITY = ID_AGENT | ID_WEAPON | ID_OBJECT | ID_DIVERS
 };
 
 enum Shape2DType
@@ -441,67 +451,6 @@ enum DepthType
 	DEPTH_CLOUD = 138
 };
 
-enum DepthType2
-{
-	DEPTH2_GROUND = 0,
-	DEPTH2_GROUND_UP = 2,
-	DEPTH2_FLOOR = 4,
-	DEPTH2_FLOOR_UP = 6,
-	DEPTH2_CARPET = 8,
-	DEPTH2_CARPET_UP = 10,
-	DEPTH2_LEFT_FOOT = 12,
-	DEPTH2_LEFT_FOOT_UP = 14,
-	DEPTH2_RIGHT_FOOT = 16,
-	DEPTH2_RIGHT_FOOT_UP = 18,
-	DEPTH2_LEFT_LEG = 20,
-	DEPTH2_LEFT_LEG_UP = 22,
-	DEPTH2_RIGHT_LEG = 24,
-	DEPTH2_RIGHT_LEG_UP = 26,
-	DEPTH2_BODY_HIP = 27,
-	DEPTH2_BODY = 28,
-	DEPTH2_BODY_UP = 30,
-	DEPTH2_LEFT_HAND = 32,
-	DEPTH2_LEFT_HAND_UP = 34,
-	DEPTH2_RIGHT_HAND = 36,
-	DEPTH2_RIGHT_HAND_UP = 38,
-	DEPTH2_LEFT_FOREARM = 40,
-	DEPTH2_LEFT_FOREARM_UP = 42,
-	DEPTH2_RIGHT_FOREARM = 44,
-	DEPTH2_RIGHT_FOREARM_UP = 46,
-	DEPTH2_LEFT_ARM = 48,
-	DEPTH2_LEFT_ARM_UP = 50,
-	DEPTH2_RIGHT_ARM = 52,
-	DEPTH2_RIGHT_ARM_UP = 54,
-	DEPTH2_BODY_NECK = 55,
-	DEPTH2_HEAD = 56,
-	DEPTH2_HEAD_UP = 58,
-	DEPTH2_TREE = 60,
-	DEPTH2_TREE_UP = 62,
-	DEPTH2_CLOUD = 64,
-	DEPTH2_COUNT = 33
-};
-
-/*!
-* \brief Human part enum.
-*/
-enum HumanPart
-{
-	HP_HIP = 0,
-	HP_BODY = 1,
-	HP_HEAD = 2,
-	HP_LEFT_ARM = 3,
-	HP_RIGHT_ARM = 4,
-	HP_LEFT_FOREARM = 5,
-	HP_RIGHT_FOREARM = 6,
-	HP_LEFT_HAND = 7,
-	HP_RIGHT_HAND = 8,
-	HP_LEFT_LEG = 9,
-	HP_RIGHT_LEG = 10,
-	HP_LEFT_FOOT = 11,
-	HP_RIGHT_FOOT = 12,
-	HP_COUNT = 13
-};
-
 enum PartType 
 {
 	PART_HEAD = 0,
@@ -542,7 +491,7 @@ enum PartType
 
 enum GameType
 {
-	TYPE_TRANSITION = 0,
+	TYPE_LEVEL = 0,
 	TYPE_PART = 1,
 	TYPE_BODY = 2,
 	TYPE_PART_ANIM = 3,
@@ -584,7 +533,8 @@ enum GameType
 	TYPE_SPRITE = 39,
 	TYPE_GRAPH_EDGE = 40,
 	TYPE_GRAPH_NODE = 41,
-	TYPE_COUNT = 42
+	TYPE_TRANSITION = 42,
+	TYPE_COUNT = 43
 };
 
 enum BodyType
@@ -938,6 +888,7 @@ public:
 
 	static const BodyPart& getBodyPart(int partType);
 	static const BodyJoint* getParent(BodyType type, int childPart);
+	static const std::string getBodyJointName(BodyType type, int jointIndex);
 	static std::vector<const BodyJoint*> getChildren(BodyType type, int parentPart);
 
 	static std::string getEntity(EntityID id);
@@ -957,8 +908,6 @@ public:
 	static std::string getGameType(GameType type);
 	static std::string getAgentClass(AgentClass aClass);
 
-	static DepthType getDepthType2(int type2);
-
 	static void createKeyTypes();
 	static void createSensorTypes();
 	static void createDecorTypes();
@@ -969,7 +918,6 @@ public:
 	static void createEntityTypes();
 	static void createGameTypes();
 	static void createDepthTypes();
-	static void createDepthTypes2();
 	static void createShapeTypes();
 	static void createItemTypes();
 	static void createUpgradeTypes();
@@ -999,7 +947,6 @@ public:
 	static std::unordered_map<unsigned char, std::string> materialTypes;
 	static std::unordered_map<unsigned char, std::string> shapeTypes;
 	static std::unordered_map<unsigned char, std::string> depthTypes;
-	static std::unordered_map<unsigned char, std::string> depthTypes2;
 	static std::unordered_map<unsigned char, std::string> upgradeTypes;
 	static std::unordered_map<unsigned char, std::string> effectTypes;
 	static std::unordered_map<unsigned char, std::string> throwingTypes;

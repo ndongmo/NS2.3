@@ -1,0 +1,150 @@
+{
+    "alternate": true,
+    "back": false,
+    "backDuration": 35.0,
+    "blocking": false,
+    "bodyType": 0,
+    "moves": [
+        {
+            "back": true,
+            "backDuration": 30.0,
+            "circular": false,
+            "duration": 32.0,
+            "oriented": false,
+            "repeat": 0,
+            "tracks": [
+                {
+                    "backDuration": 30.0,
+                    "duration": 32.0,
+                    "id": 3,
+                    "startBackTime": 0.0,
+                    "startTime": 0.0,
+                    "target": {
+                        "angle": 0.0,
+                        "color": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "pos": [
+                            30.0,
+                            0.0
+                        ],
+                        "scale": [
+                            0.2800000011920929,
+                            0.2800000011920929
+                        ]
+                    }
+                },
+                {
+                    "backDuration": 30.0,
+                    "duration": 32.0,
+                    "id": 11,
+                    "startBackTime": 0.0,
+                    "startTime": 0.0,
+                    "target": {
+                        "angle": 0.0,
+                        "color": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "pos": [
+                            7.0,
+                            0.0
+                        ],
+                        "scale": [
+                            0.0,
+                            0.0
+                        ]
+                    }
+                },
+                {
+                    "backDuration": 30.0,
+                    "duration": 32.0,
+                    "id": 10,
+                    "startBackTime": 0.0,
+                    "startTime": 0.0,
+                    "target": {
+                        "angle": 0.0,
+                        "color": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "pos": [
+                            -33.0,
+                            0.0
+                        ],
+                        "scale": [
+                            0.0,
+                            0.0
+                        ]
+                    }
+                },
+                {
+                    "backDuration": 30.0,
+                    "duration": 32.0,
+                    "id": 2,
+                    "startBackTime": 0.0,
+                    "startTime": 0.0,
+                    "target": {
+                        "angle": 0.0,
+                        "color": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "pos": [
+                            -46.0,
+                            0.0
+                        ],
+                        "scale": [
+                            0.0,
+                            0.0
+                        ]
+                    }
+                },
+                {
+                    "backDuration": 30.0,
+                    "duration": 32.0,
+                    "id": 5,
+                    "startBackTime": 0.0,
+                    "startTime": 0.0,
+                    "target": {
+                        "angle": 0.0,
+                        "color": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "pos": [
+                            0.0,
+                            0.0
+                        ],
+                        "scale": [
+                            0.5499999523162842,
+                            0.5499999523162842
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "back": false,
+            "backDuration": 0.0,
+            "circular": false,
+            "duration": 0.0,
+            "oriented": false,
+            "repeat": 0
+        }
+    ],
+    "path": "../Objects/ANIM_PART/HUMAN_ANIM_PART_1.json",
+    "repeat": 0,
+    "rightAnim": true
+}

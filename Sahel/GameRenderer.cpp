@@ -33,7 +33,7 @@ void GameRenderer::render(NS2::Camera& camera, Level& level)
 
     camera.setScreenBox(m_screenBox);
 
-	m_spriteBatch.beginLightScene(level.getAmbientColor(), cameraMatrix);
+	m_spriteBatch.beginLightScene(level.getAmbient(), cameraMatrix);
     {
         m_lightRenderer.render(level, m_screenBox);
     }
@@ -58,13 +58,13 @@ void GameRenderer::render(NS2::Camera& camera, Level& level)
     }
 }
 
-void GameRenderer::render(NS2::Camera& camera, Level& level, EditorGui& editor)
+void GameRenderer::render(NS2::Camera& camera, EditorGui& editor)
 {
     const glm::mat4 cameraMatrix = camera.getCameraMatrix();
 
     camera.setScreenBox(m_screenBox);
 
-    m_spriteBatch.beginLightScene(level.getAmbientColor(), cameraMatrix);
+    m_spriteBatch.beginLightScene(editor.getAmbient(), cameraMatrix);
     {
         editor.draw(m_lightRenderer, m_screenBox);
     }

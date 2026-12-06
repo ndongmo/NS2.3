@@ -36,10 +36,10 @@
         "type": 2
     },
     "hidden": false,
-    "index": 12,
+    "index": 11,
     "material": 1,
-    "opposite_part": 10,
-    "parent_joint": 11,
+    "opposite_part": 12,
+    "parent_joint": 10,
     "path": "../Objects/PART/LEFT_FOOT_PART_ROBOT-1.json",
     "scalable": false,
     "shape": {

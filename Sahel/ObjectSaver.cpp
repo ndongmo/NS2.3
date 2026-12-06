@@ -1,11 +1,17 @@
 #include "ObjectSaver.h"
 #include "JsonSerialization.h"
+#include  "IComponent.h"
 #include "Shape2D.h"
 #include "Part.h"
 #include "Body.h"
 #include "Light.h"
+#include "Sprite.h"
 #include "Tile.h"
 #include "Entity.h"
+#include "Particle.h"
+#include "PartClip.h"
+#include "BodyClip.h"
+#include "TransitionClip.h"
 #include "Level.h"
 #include <TileSheet.h>
 #include <fstream>
@@ -15,7 +21,11 @@ json ObjectSaver::save(const Level& l)
     json j;
 	j["path"] = l.m_path;
 	j["name"] = l.m_name;
-	j["ambientColor"] = l.m_ambientColor;
+    j["width"] = l.m_tileGrid.getWidth();
+    j["height"] = l.m_tileGrid.getHeight();
+    j["w_time"] = l.m_weather.getTime();
+    j["w_ambient"] = l.m_weather.getAmbient();
+    j["w_dynamic"] = l.m_weather.isDynamic();
 	
 	for (const auto& tile : l.m_tileGrid.getTiles()) {
 		json tileJson;
@@ -27,14 +37,20 @@ json ObjectSaver::save(const Level& l)
 		j["tiles"].push_back(tileJson);
 	}
 	for (const auto& light : l.m_lights) {
-		json lightJson;
-		lightJson["index"] = light->m_index;
-		lightJson["path"] = light->getPath();
-		lightJson["pos"] = light->m_shape.getPos();
-        lightJson["dims"] = light->m_shape.getDims();
-		lightJson["active"] = light->m_active;
-		j["lights"].push_back(lightJson);
+		json obj = saveComponent(*light);
+        obj["active"] = light->m_active;
+		j["lights"].push_back(obj);
 	}
+    for (const auto& sprite : l.m_sprites) {
+        json obj = saveComponent(*sprite);
+        j["sprites"].push_back(obj);
+    }
+    for (const auto& emitter : l.m_emitters) {
+        json obj = saveComponent(*emitter);
+        obj["pos"] = emitter->pos;
+        obj["size"] = emitter->sizeRange;
+        j["emitters"].push_back(obj);
+    }
     return j;
 }
 
@@ -65,11 +81,18 @@ json ObjectSaver::save(const Tile& t)
 json ObjectSaver::save(const Light& l)
 {
     json j;
-    j["path"] = l.getPath();
-    j["color"] = l.m_color;
+    j["path"] = l.m_path;
+    j["sheet"] = save(l.m_sheet);
     j["dims"] = l.m_shape.getDims();
-    j["shape"] = l.m_shape.getType();
-    j["texture"] = l.m_texture->filePath;
+    return j;
+}
+
+json ObjectSaver::save(const Sprite& s)
+{
+    json j;
+    j["path"] = s.m_path;
+    j["sheet"] = save(s.m_sheet);
+    j["dims"] = s.m_shape.getDims();
     return j;
 }
 
@@ -124,6 +147,71 @@ json ObjectSaver::save(const Part& bp)
 	return j;
 }
 
+json ObjectSaver::save(const Emitter& e)
+{
+    json j;
+    j["light"] = e.light;
+    j["texDims"] = e.texDims;
+    j["depth"] = e.depthRange;
+    j["life"] = e.life;
+    j["emitLife"] = e.emitLife;
+    j["emitStep"] = e.emitStep;
+    j["emitRange"] = e.emitRange;
+    j["angleFlow"] = e.angleFlow;
+    j["angle"] = e.angle;
+    j["size"] = e.sizeRange;
+    j["velX"] = e.velXRange;
+    j["velY"] = e.velYRange;
+    j["startColor"] = e.startColor;
+    j["endColor"] = e.endColor;
+    j["path"] = e.m_path;
+    j["texture"] = (e.texture != nullptr) ? e.texture->filePath : "";
+    return j;
+}
+
+json ObjectSaver::save(const AnimClip& ac)
+{
+    json j;
+    j["path"] = ac.m_path;
+    j["back"] = ac.m_back;
+    j["alternate"] = ac.m_alternate;
+    j["repeat"] = ac.m_repeat;
+
+    for (const auto& m : ac.m_moves) {
+        json jj;
+        jj["back"] = m.back;
+        jj["circular"] = m.circular;
+        jj["oriented"] = m.oriented;
+        jj["repeat"] = m.repeat;
+        jj["duration"] = m.duration;
+        jj["backDuration"] = m.backDuration;
+
+        for (const auto& t : m.tracks) {
+            json jtt;
+            jtt["id"] = t.id;
+            jtt["startTime"] = t.startTime;
+            jtt["startBackTime"] = t.startBackTime;
+            jtt["duration"] = t.duration;
+            jtt["backDuration"] = t.backDuration;
+            jtt["target"] = t.target;
+            jj["tracks"].push_back(jtt);
+        }
+        j["moves"].push_back(jj);
+    }
+
+    return j;
+}
+
+json ObjectSaver::save(const PartClip& pac)
+{
+	json j = save(static_cast<const AnimClip&>(pac));
+	j["blocking"] = pac.m_blocking; 
+	j["backDuration"] = pac.m_backDuration;
+	j["bodyType"] = pac.m_bodyType;
+	j["rightAnim"] = pac.m_rightAnim;
+	return j;
+}
+
 json ObjectSaver::save(const Shape2D& s)
 {
     json j;
@@ -144,5 +232,18 @@ json ObjectSaver::save(const NS2::TileSheet& ts)
     j["dims"] = ts.getDims();
     j["invs"] = { ts.getInvX(), ts.getInvY() };
     j["depth"] = static_cast<unsigned int>(ts.depth); // Keep casting to avoid ASCII conversion
+    return j;
+}
+
+json ObjectSaver::saveComponent(const IComponent& c)
+{
+    json j;
+    j["index"] = c.m_index;
+    j["path"] = c.getPath();
+    if (c.getIBody() != nullptr) {
+        j["pos"] = c.getIBody()->getPos();
+        j["scale"] = c.getIBody()->getScale();
+        j["angle"] = c.getIBody()->getAngle();
+    }
     return j;
 }

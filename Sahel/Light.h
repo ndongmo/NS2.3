@@ -6,13 +6,8 @@
 
 #pragma once
 
-#include "IFileManager.h"
-#include "Shape2D.h"
-#include "IDraw.h"
-#include "Types.h"
+#include "Sprite.h"
 
-#include <CoreTypes.h>
-#include <glm/glm.hpp>
 #include <ctime>
 #include <random>
 
@@ -20,7 +15,7 @@ class ObjectLoader;
 class ObjectSaver;
 class LightEditor;
 
-class Light : public IDraw, public IFileManager
+class Light : public Sprite
 {
 	friend ObjectLoader;
 	friend ObjectSaver;
@@ -30,32 +25,19 @@ public:
 	Light();
 
 	virtual void draw(NS2::SpriteBatch& spriteBatch) const override;
-	virtual void drawDebug(NS2::DebugRenderer& debugRender, const NS2::ColorRGBA8& color) const override;
 
 	/* SETTERS */
-	void setIndex(int index) { m_index = index; }
 	void setBrokenPercent(int percent) { m_brokenPercent = percent; }
-	void setOn(bool on) { m_active = on; }
-	void setColor(NS2::ColorRGBA8& color) { m_color = color; }
-	void setTexture(NS2::GLTexture* texture) { m_texture = texture; }
+	void setActive(bool active) { m_active = active; }
 
 	/* GETTERS */
-	int getIndex() const { return m_index; }
 	int getBrokenPercent() const { return m_brokenPercent; }
 	bool isActive() const { return m_active; }
-	const NS2::ColorRGBA8& getColor() const { return m_color; }
-	const NS2::GLTexture* getTexture() const { return m_texture; }
-	const Shape2D& getShape() const { return m_shape; }
 
 private:
 	bool m_active = true;
-	int m_index = -1;
 	int m_brokenPercent = 0;
-	NS2::ColorRGBA8 m_color = NS2::ColorRGBA8(255, 255, 255, 255);
-	NS2::GLTexture* m_texture = nullptr;
-	Shape2D m_shape;
 
 	static std::mt19937 m_rand;
 	static std::uniform_int_distribution<int> m_randPercent;
-	static const glm::vec4 m_uvRect;
 };

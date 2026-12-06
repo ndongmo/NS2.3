@@ -63,6 +63,7 @@ void GameScreen::update()
 	float deltaTime = m_game.getElapsedTime();
 
 	handleInputEvent(deltaTime);
+	m_level.update(deltaTime);
 	m_physicEng.step(m_level, deltaTime);
 	m_camera.update();
 }

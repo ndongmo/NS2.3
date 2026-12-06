@@ -59,71 +59,15 @@ void PartEditor::onDraw()
 	}
 	ImGui::EndChild();
 	/* Creation Sprite Group */
-	if (ImGui::BeginChild("Sprite", ImVec2(0.0f, 170.0f), ImGuiChildFlags_Borders)) {
-		ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetStyle().FramePadding.x);
-		ImGui::Text("Sprite");
-		ImGui::Separator();
-		const ImVec2 widgetDims = ImVec2(120.0f, 0.0f);
-		if (ImGui::Selectable("Inverse X axis", m_part.m_sprite.getInvX(), 0, widgetDims)) {
-			m_part.m_sprite.inverseX(!m_part.m_sprite.getInvX());
-			m_parent.setNeedToSave(true);
-		}
-		ImGui::SameLine();
-		if (ImGui::Selectable("Inverse Y axis", m_part.m_sprite.getInvY(), 0, widgetDims)) {
-			m_part.m_sprite.inverseY(!m_part.m_sprite.getInvY());
-			m_parent.setNeedToSave(true);
-		}
-		ImGui::PushItemWidth(80.0f);
-		glm::ivec2 uv{ m_part.m_sprite.getUvRect().z, m_part.m_sprite.getUvRect().w };
-		if (ImGui::DragInt2("UV [W, H]", &uv.x, 1, 1, 10)) {
-			m_part.m_sprite.setUvRect(static_cast<float>(uv.x), static_cast<float>(uv.y));
-			m_parent.setNeedToSave(true);
-		}
-		ImGui::PopItemWidth();
-		ImGui::PushItemWidth(80.0f);
-		glm::ivec2 dims{ m_part.m_sprite.getDimsX(), m_part.m_sprite.getDimsY()};
-		if (ImGui::DragInt2("##Multi [W, H]", &dims.x, 1, 1, 10)) {
-			m_part.m_sprite.setDims(dims.x, dims.y);
-			m_parent.setNeedToSave(true);
-		}
-		ImGui::PopItemWidth();
-		ImGui::PushItemWidth(40.0f);
-		ImGui::SameLine();
-		int index = m_part.m_sprite.getIndex();
-		if (ImGui::SliderInt("Multi [W, H] [Index]", &index, 0, m_part.m_sprite.getDim() - 1)) {
-			m_part.m_sprite.setIndex(index);
-			m_parent.setNeedToSave(true);
-		}
-		ImGui::PopItemWidth();
-		m_parent.drawColor(m_part.m_sprite.color);
-		m_parent.drawEnum(m_part.m_sprite.depth, TypeHelper::depthTypes, "Depth");
-		if (m_parent.drawTexture(m_part.m_sprite.texture) && m_part.m_sprite.texture != nullptr) {
-			m_part.m_drawShape.setWidth((float)m_part.m_sprite.texture->width);
-			m_part.m_drawShape.setHeight((float)m_part.m_sprite.texture->height);
-			Shape2DType tmp = m_part.m_shape.getType();
-			m_part.m_shape = m_part.m_drawShape;
-			m_part.m_shape.setType(tmp);
-		}
+	if (drawSprite(m_part.m_sprite) && m_part.m_sprite.texture != nullptr) {
+		m_part.m_drawShape.setWidth((float)m_part.m_sprite.texture->width);
+		m_part.m_drawShape.setHeight((float)m_part.m_sprite.texture->height);
+		Shape2DType tmp = m_part.m_shape.getType();
+		m_part.m_shape = m_part.m_drawShape;
+		m_part.m_shape.setType(tmp);
 	}
-	ImGui::EndChild();
 	/* Creation Drawing Shapes Group */
-	if (ImGui::BeginChild("Drawing Shape", ImVec2(0.0f, 80.0f), ImGuiChildFlags_Borders)) {
-		ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetStyle().FramePadding.x);
-		ImGui::Text("Drawing Shape");
-		ImGui::Separator();
-		glm::vec2 pos = m_part.m_drawShape.getPos();
-		glm::vec2 dims = m_part.m_drawShape.getDims();
-		if (ImGui::DragFloat2("[X, Y]", &pos.x, 1.0f, 0.0f, 0.0f, "%.f")) {
-			m_part.m_drawShape.setPos(pos);
-			m_parent.setNeedToSave(true);
-		}
-		if (ImGui::DragFloat2("[W, H]", &dims.x, 1.0f, 0.0f, 0.0f, "%.f")) {
-			m_part.m_drawShape.setWidth(dims.x);
-			m_part.m_drawShape.setHeight(dims.y);
-			m_parent.setNeedToSave(true);
-		}
-	}
-	ImGui::EndChild();
+	drawShape(m_part.m_drawShape, "Drawing Shape");
 	/* Creation Collision Shapes Group */
 	if (ImGui::BeginChild("Collision Shape", ImVec2(0.0f, 262.0f), ImGuiChildFlags_Borders)) {
 		ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetStyle().FramePadding.x);
@@ -221,14 +165,14 @@ void PartEditor::draw(EntityRenderer& renderer, const glm::vec4& box)
 void PartEditor::drawDebug(TileRenderer& renderer, const glm::vec4& box)
 {
 	if (m_parent.debug(DebugType::DRAW_PART)) {
-		m_part.getDrawShape().drawDebug(renderer.getDebugRenderer(), renderer.getDebugColor());
+		renderer.drawDebug(m_part.getDrawShape());
 	}
 }
 
 void PartEditor::drawDebug(EntityRenderer& renderer, const glm::vec4& box)
 {
 	if (m_parent.debug(DebugType::COLL_PART)) {
-		m_part.getShape().drawDebug(renderer.getDebugRenderer(), renderer.getDebugColor());
+		renderer.drawDebug(m_part.getShape());
 		if (m_part.m_shape.getType() != Shape2DType::CIRCLE) {
 			for (const auto& pt : m_part.m_shape.getPoints()) {
 				renderer.getDebugRenderer().drawCircle(pt, renderer.getDebugColor(), POINT_RADIUS);
@@ -258,10 +202,10 @@ void PartEditor::select(glm::vec2 point)
 	}
 }
 
-void PartEditor::drag(glm::vec2 delta)
+void PartEditor::drag(glm::vec2 delta, glm::vec2 point)
 {
 	if (m_selected >= 0 && m_selected < m_part.m_shape.m_points.size()) {
-		m_part.m_shape.setPoint(m_selected, m_part.m_shape.m_points[m_selected] + delta);
+		m_part.m_shape.setPoint(m_selected, point);
 		m_parent.setNeedToSave(true);
 	}
 }

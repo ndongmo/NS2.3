@@ -97,6 +97,14 @@ public:
 	 */
 	static glm::vec2 scale(const glm::vec2& toScale, const glm::vec2& center, const glm::vec2& value);
 	/*!
+	 * \brief Scale the given point from the given center with the given value, considering an orientation.
+	 * \param point : point to scale
+	 * \param pivot : scale pivot
+	 * \param scale : scale value
+	 * \param angle : rotation angle in radian
+	 */
+	static glm::vec2 scaleOriented(glm::vec2 point, glm::vec2 pivot, glm::vec2 scale, float angle);
+	/*!
 	 * \brief Normalize the given angle.
 	 * \param angle : in radian
 	 */
@@ -252,6 +260,10 @@ public:
 	 * \brief Shape-shape collision.
 	 */
 	static bool isBoxCollide(const Shape2D& shape1, const Shape2D& shape2, float tolerance);
+	/*!
+	* \brief Simple box-box collision.
+	*/
+	static bool isBoxCollide(const glm::vec2& pos, float w, float h, const glm::vec4& b);
 	/*!
 	 * \brief box to box collision.
 	 */

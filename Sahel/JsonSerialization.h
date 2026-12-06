@@ -7,6 +7,7 @@
 
 #include "Move2D.h"
 #include "Joint2D.h"
+#include "MoveChange.h"
 
 using json = nlohmann::json;
 
@@ -105,4 +106,18 @@ inline void to_json(json& j, const Joint2D& j2d) {
     j["point"] = j2d.point;
     j["lower"] = j2d.lower;
     j["upper"] = j2d.upper;
+}
+
+inline void from_json(const json& j, MoveChange& mc) {
+	mc.angle = j.at("angle").get<float>();
+	mc.pos = j.at("pos").get<glm::vec2>();
+	mc.scale = j.at("scale").get<glm::vec2>();
+	mc.color = j.at("color").get<glm::vec4>();
+}
+
+inline void to_json(json& j, const MoveChange& mc) {
+	j["pos"] = mc.pos;
+	j["angle"] = mc.angle;
+	j["scale"] = mc.scale;
+	j["color"] = mc.color;
 }

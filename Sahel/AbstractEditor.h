@@ -12,16 +12,21 @@
 #include <glm/glm.hpp>
 #include <CoreTypes.h>
 
-class IFileManager;
+class IComponent;
 class EditorGui;
 class TileRenderer;
 class LightRenderer;
 class EntityRenderer;
+class Shape2D;
+
+namespace NS2 {
+	class TileSheet;
+}
 
 class AbstractEditor
 {
 public:
-	AbstractEditor(EditorGui& parent, IFileManager& fileManager);
+	AbstractEditor(EditorGui& parent, IComponent& fileManager);
 	virtual ~AbstractEditor();
 
 	virtual bool create(const std::string& path, unsigned int type) = 0;
@@ -42,22 +47,31 @@ public:
 	virtual void drawDebug(LightRenderer& lightRenderer, const glm::vec4& box);
 	virtual void drawDebug(EntityRenderer& entityRenderer, const glm::vec4& box);
 
-	virtual void startAnim() {}
-	virtual void stopAnim() {}
-	virtual bool hasAnim() const { return false; }
-
+	virtual void simulate(float deltaTime) {}
+	virtual void startSimulation() {}
+	virtual void stopSimulation() {}
+	virtual bool needSimulation() const { return false; }
+	virtual void toolChanged() {}
+	virtual glm::vec3 getAmbient() { return m_ambient; }
 	virtual void getInfo(std::string& name, glm::vec2& pos, glm::vec2& size, 
 		glm::vec2& scale, float& angle) {}
 
 	virtual void action(glm::vec2 point) {}
 	virtual void select(glm::vec2 point) {}
-	virtual void move(glm::vec2 delta) {}
-	virtual void drag(glm::vec2 delta) {}
+	virtual void move(glm::vec2 point) {}
 	virtual void dragOver(glm::vec2 point) {}
+	virtual void drag(glm::vec2 delta, glm::vec2 point) {}
+
+	/* GETTERS */
+	IComponent* getComponent() { return &m_component; }
 
 protected:
+	glm::vec3 m_ambient = glm::vec3(1.0f);
 	NS2::ColorRGBA8 m_selectedColor = NS2::ColorRGBA8(0, 255, 0, 255);
-	IFileManager& m_fileManager;
+	IComponent& m_component;
 	EditorGui& m_parent;
+
+	bool drawSprite(NS2::TileSheet& sprite, const char* label = "Sprite");
+	void drawShape(Shape2D& shape, const char* label = "Shape");
 };
 

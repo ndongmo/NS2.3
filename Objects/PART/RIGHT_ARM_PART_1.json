@@ -1,6 +1,6 @@
 {
     "child_joints": [
-        6
+        7
     ],
     "collide": true,
     "drawshape": {
@@ -38,10 +38,10 @@
         "type": 2
     },
     "hidden": false,
-    "index": 3,
+    "index": 4,
     "material": 1,
-    "opposite_part": 6,
-    "parent_joint": 4,
+    "opposite_part": 3,
+    "parent_joint": 5,
     "path": "../Objects/PART/RIGHT_ARM_PART_1.json",
     "scalable": false,
     "shape": {

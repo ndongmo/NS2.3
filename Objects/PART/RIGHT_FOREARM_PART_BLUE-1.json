@@ -1,6 +1,6 @@
 {
     "child_joints": [
-        8
+        9
     ],
     "collide": true,
     "drawshape": {
@@ -38,10 +38,10 @@
         "type": 2
     },
     "hidden": false,
-    "index": 4,
+    "index": 6,
     "material": 1,
-    "opposite_part": 7,
-    "parent_joint": 6,
+    "opposite_part": 5,
+    "parent_joint": 7,
     "path": "../Objects/PART/RIGHT_FOREARM_PART_BLUE-1.json",
     "scalable": false,
     "shape": {

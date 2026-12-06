@@ -175,6 +175,18 @@ glm::vec2 MathUtils::scale(const glm::vec2& toScale, const glm::vec2& center, co
 	return center + (toScale - center) * value;
 }
 
+glm::vec2 MathUtils::scaleOriented(glm::vec2 point, glm::vec2 pivot, glm::vec2 scale, float angle)
+{
+	if (angle == 0.0f || scale.x == scale.y) {
+		return MathUtils::scale(point, pivot, scale);
+	}
+	MathUtils::rotatePoint(point, pivot, -angle);
+	point = MathUtils::scale(point, pivot, scale);
+	MathUtils::rotatePoint(point, pivot, angle);
+	return point;
+}
+
+
 float MathUtils::normalizeAngle(float angle)
 {
 	if (angle > PI2)       return angle - PI2;
@@ -596,6 +608,11 @@ bool MathUtils::isBoxCollide(const Shape2D& shape1, const Shape2D& shape2, float
 	float collisionY = minDistY - abs(distVec.y);
 
 	return collisionX > tolerance && collisionY > tolerance;
+}
+
+bool MathUtils::isBoxCollide(const glm::vec2& pos, float w, float h, const glm::vec4& b)
+{
+	return isBoxCollide(pos.x, pos.y, w, h, b.x, b.y, b.z, b.w);
 }
 
 bool MathUtils::isBoxCollide(float x1, float y1, float w1, float h1, float x2, float y2, float w2, float h2)

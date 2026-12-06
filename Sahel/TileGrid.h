@@ -43,6 +43,41 @@ public:
 	void deleteTile(Tile* tile);
 
 	/*!
+	 * \brief Expand the width/height of the given tile.
+	 * \param tile: Pointer to the tile to expand.
+	 * \param to: point to expand the tile
+	 */
+	void expandTile(Tile* tile, glm::vec2 to);
+
+	/*!
+	 * \brief Sets a tile's grid position and dimensions, clamping to grid bounds and resolving overlaps.
+	 * \param tile: Pointer to the tile to modify.
+	 * \param x: New grid x-coordinate.
+	 * \param y: New grid y-coordinate.
+	 * \param width: New width in grid cells.
+	 * \param height: New height in grid cells.
+	 * \return True if the transform was applied, false if tile or input dimensions are invalid.
+	 */
+	bool setTileTransform(Tile* tile, int x, int y, int width, int height);
+
+	/*!
+	 * \brief Sets a tile's grid position while preserving its current dimensions.
+	 */
+	bool setTilePosition(Tile* tile, int x, int y);
+
+	/*!
+	 * \brief Sets a tile's grid dimensions while preserving its current position.
+	 */
+	bool setTileSize(Tile* tile, int width, int height);
+
+	/*!
+	 * \brief Resize the tile grid by removing or adding extra tiles.
+	 * \param width: new width
+	 * \param height: new height
+	 */
+	void resize(int width, int height);
+
+	/*!
 	 * \brief Clears the entire grid, removing all tiles and freeing associated memory.
 	 */
     void clear();
@@ -76,6 +111,11 @@ private:
 	 * \return Pointer to the placed tile, or nullptr if placement failed (e.g., out of bounds or overlap).
 	 */
 	Tile* placeTile(std::unique_ptr<Tile> tile);
+
+	/*!
+	 * \brief Handles the overlap case when addding/resizing a tile.
+	 */
+	void resolveOverlaps(int areaX, int areaY, int areaW, int areaH, Tile* ignoreTile = nullptr);
 
     int m_width = 0;
     int m_height = 0;

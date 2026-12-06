@@ -1,0 +1,46 @@
+{
+    "alternate": false,
+    "back": true,
+    "backDuration": 25.0,
+    "blocking": true,
+    "bodyType": 0,
+    "moves": [
+        {
+            "back": false,
+            "backDuration": 0.0,
+            "circular": false,
+            "duration": 22.0,
+            "oriented": false,
+            "repeat": 0,
+            "tracks": [
+                {
+                    "backDuration": 0.0,
+                    "duration": 22.0,
+                    "id": 2,
+                    "startBackTime": 0.0,
+                    "startTime": 0.0,
+                    "target": {
+                        "angle": 0.0,
+                        "color": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "pos": [
+                            0.0,
+                            0.0
+                        ],
+                        "scale": [
+                            0.2800000011920929,
+                            0.2800000011920929
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "path": "../Objects/ANIM_PART/HUMAN_ANIM_PART_5.json",
+    "repeat": 17,
+    "rightAnim": true
+}

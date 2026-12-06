@@ -25,8 +25,6 @@ public:
 	TileRenderer(NS2::SpriteBatch& spriteBatch, NS2::DebugRenderer& debugRenderer);
 	virtual void render(Level& level, const glm::vec4& box)override;
 	virtual void renderDebug(Level& level, const glm::vec4& box)override;
-	void render(const Tile& tile);
-	void renderDebug(const Tile& tile);
 
 private:
 	unsigned int m_lastFrameDrawn = 0;		/* Last frame drawn */

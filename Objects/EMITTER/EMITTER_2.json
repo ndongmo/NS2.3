@@ -1,0 +1,46 @@
+{
+    "angle": 360.0,
+    "angleFlow": 360.0,
+    "depth": [
+        0,
+        138
+    ],
+    "emitLife": -1.0,
+    "emitRange": [
+        2,
+        4
+    ],
+    "emitStep": 50.0,
+    "endColor": [
+        202,
+        202,
+        10,
+        158
+    ],
+    "life": 100.0,
+    "light": true,
+    "path": "../Objects/EMITTER/EMITTER_2.json",
+    "size": [
+        100.0,
+        200.0
+    ],
+    "startColor": [
+        75,
+        86,
+        98,
+        0
+    ],
+    "texDims": [
+        5,
+        1
+    ],
+    "texture": "../Assets/particles/pa_particle2.png",
+    "velX": [
+        -0.5,
+        0.5
+    ],
+    "velY": [
+        -0.5,
+        0.5
+    ]
+}

@@ -88,6 +88,18 @@
     <Filter Include="Source Files\Struct">
       <UniqueIdentifier>{93b9e406-e08c-426b-8a5a-bf36b1a4e999}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\Particles">
+      <UniqueIdentifier>{1faaf015-4580-4073-8a7b-a855f6b3497d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Particles">
+      <UniqueIdentifier>{d7e30938-f747-42e1-963b-5903880543fe}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Physics\Anim">
+      <UniqueIdentifier>{35267edf-7bce-445a-9df3-be2dfd43ecef}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Physics\Anim">
+      <UniqueIdentifier>{18ea5b0f-4f97-49fa-aa79-ac450f14041f}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="App.h">
@@ -141,7 +153,7 @@
     <ClInclude Include="IDraw.h">
       <Filter>Header Files\Game\Interface</Filter>
     </ClInclude>
-    <ClInclude Include="IFileManager.h">
+    <ClInclude Include="IComponent.h">
       <Filter>Header Files\Game\Interface</Filter>
     </ClInclude>
     <ClInclude Include="ITransform.h">
@@ -220,6 +232,63 @@
       <Filter>Header Files\Gui\Editor</Filter>
     </ClInclude>
     <ClInclude Include="BodyEditor.h">
+      <Filter>Header Files\Gui\Editor</Filter>
+    </ClInclude>
+    <ClInclude Include="Sprite.h">
+      <Filter>Header Files\Game\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="SpriteEditor.h">
+      <Filter>Header Files\Gui\Editor</Filter>
+    </ClInclude>
+    <ClInclude Include="Weather.h">
+      <Filter>Header Files\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="ParticlePool.h">
+      <Filter>Header Files\Particles</Filter>
+    </ClInclude>
+    <ClInclude Include="Particle.h">
+      <Filter>Header Files\Particles</Filter>
+    </ClInclude>
+    <ClInclude Include="FontParticlePool.h">
+      <Filter>Header Files\Particles</Filter>
+    </ClInclude>
+    <ClInclude Include="SpriteParticlePool.h">
+      <Filter>Header Files\Particles</Filter>
+    </ClInclude>
+    <ClInclude Include="ParticleEngine.h">
+      <Filter>Header Files\Particles</Filter>
+    </ClInclude>
+    <ClInclude Include="EmitterParticlePool.h">
+      <Filter>Header Files\Particles</Filter>
+    </ClInclude>
+    <ClInclude Include="EmitterEditor.h">
+      <Filter>Header Files\Gui\Editor</Filter>
+    </ClInclude>
+    <ClInclude Include="AnimClip.h">
+      <Filter>Header Files\Physics\Anim</Filter>
+    </ClInclude>
+    <ClInclude Include="Animator.h">
+      <Filter>Header Files\Physics\Anim</Filter>
+    </ClInclude>
+    <ClInclude Include="TransitionClip.h">
+      <Filter>Header Files\Physics\Anim</Filter>
+    </ClInclude>
+    <ClInclude Include="TransitionAnimator.h">
+      <Filter>Header Files\Physics\Anim</Filter>
+    </ClInclude>
+    <ClInclude Include="BodyClip.h">
+      <Filter>Header Files\Physics\Anim</Filter>
+    </ClInclude>
+    <ClInclude Include="BodyAnimator.h">
+      <Filter>Header Files\Physics\Anim</Filter>
+    </ClInclude>
+    <ClInclude Include="PartClip.h">
+      <Filter>Header Files\Physics\Anim</Filter>
+    </ClInclude>
+    <ClInclude Include="PartAnimator.h">
+      <Filter>Header Files\Physics\Anim</Filter>
+    </ClInclude>
+    <ClInclude Include="PartAnimEditor.h">
       <Filter>Header Files\Gui\Editor</Filter>
     </ClInclude>
   </ItemGroup>
@@ -330,6 +399,60 @@
       <Filter>Source Files\Gui\Editor</Filter>
     </ClCompile>
     <ClCompile Include="BodyEditor.cpp">
+      <Filter>Source Files\Gui\Editor</Filter>
+    </ClCompile>
+    <ClCompile Include="Sprite.cpp">
+      <Filter>Source Files\Game\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="SpriteEditor.cpp">
+      <Filter>Source Files\Gui\Editor</Filter>
+    </ClCompile>
+    <ClCompile Include="Weather.cpp">
+      <Filter>Source Files\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="ITransform.cpp">
+      <Filter>Source Files\Game\Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="FontParticlePool.cpp">
+      <Filter>Source Files\Particles</Filter>
+    </ClCompile>
+    <ClCompile Include="SpriteParticlePool.cpp">
+      <Filter>Source Files\Particles</Filter>
+    </ClCompile>
+    <ClCompile Include="ParticleEngine.cpp">
+      <Filter>Source Files\Particles</Filter>
+    </ClCompile>
+    <ClCompile Include="EmitterParticlePool.cpp">
+      <Filter>Source Files\Particles</Filter>
+    </ClCompile>
+    <ClCompile Include="EmitterEditor.cpp">
+      <Filter>Source Files\Gui\Editor</Filter>
+    </ClCompile>
+    <ClCompile Include="AnimClip.cpp">
+      <Filter>Source Files\Physics\Anim</Filter>
+    </ClCompile>
+    <ClCompile Include="Animator.cpp">
+      <Filter>Source Files\Physics\Anim</Filter>
+    </ClCompile>
+    <ClCompile Include="TransitionClip.cpp">
+      <Filter>Source Files\Physics\Anim</Filter>
+    </ClCompile>
+    <ClCompile Include="TransitionAnimator.cpp">
+      <Filter>Source Files\Physics\Anim</Filter>
+    </ClCompile>
+    <ClCompile Include="BodyClip.cpp">
+      <Filter>Source Files\Physics\Anim</Filter>
+    </ClCompile>
+    <ClCompile Include="BodyAnimator.cpp">
+      <Filter>Source Files\Physics\Anim</Filter>
+    </ClCompile>
+    <ClCompile Include="PartClip.cpp">
+      <Filter>Source Files\Physics\Anim</Filter>
+    </ClCompile>
+    <ClCompile Include="PartAnimator.cpp">
+      <Filter>Source Files\Physics\Anim</Filter>
+    </ClCompile>
+    <ClCompile Include="PartAnimEditor.cpp">
       <Filter>Source Files\Gui\Editor</Filter>
     </ClCompile>
   </ItemGroup>

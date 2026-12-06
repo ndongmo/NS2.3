@@ -12,6 +12,7 @@
 #include <CoreTypes.h>
 
 class Level;
+class IDraw;
 
 namespace NS2 {
 	class SpriteBatch;
@@ -37,6 +38,18 @@ public:
 	* \param box : screen box
 	*/
 	virtual void renderDebug(Level& level, const glm::vec4& box) {}
+
+	/*!
+	* \brief renders the given drawable.
+	* \param drawable : to draw
+	*/
+	void draw(const IDraw& drawable);
+
+	/*!
+	* \brief renders the given drawable in debug mode.
+	* \param drawable : to draw
+	*/
+	void drawDebug(const IDraw& drawable);
 
 	NS2::SpriteBatch& getSpriteBatch() { return m_spriteBatch; }
 	NS2::DebugRenderer& getDebugRenderer() { return m_debugRenderer; }

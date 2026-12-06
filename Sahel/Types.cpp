@@ -16,7 +16,6 @@ std::unordered_map<unsigned char, std::string> TypeHelper::throwingTypes;
 std::unordered_map<unsigned char, std::string> TypeHelper::gameTypes;
 std::unordered_map<unsigned char, std::string> TypeHelper::shapeTypes;
 std::unordered_map<unsigned char, std::string> TypeHelper::depthTypes;
-std::unordered_map<unsigned char, std::string> TypeHelper::depthTypes2;
 std::unordered_map<unsigned char, std::string> TypeHelper::upgradeTypes;
 std::unordered_map<unsigned char, std::string> TypeHelper::materialTypes;
 std::unordered_map<unsigned char, std::string> TypeHelper::weatherTypes;
@@ -67,7 +66,6 @@ void TypeHelper::init()
 		createItemTypes();
 		createShapeTypes();
 		createDepthTypes();
-		createDepthTypes2();
 		createBodyTypes();
 		createGameTypes();
 		createEntityTypes();
@@ -112,7 +110,6 @@ void TypeHelper::clear()
 	entityTypes.clear();
 	bodyParts.clear();
 	bodyJoints.clear();
-	depthTypes2.clear();
 }
 
 void TypeHelper::initFolders()
@@ -151,6 +148,15 @@ const BodyJoint* TypeHelper::getParent(BodyType type, int childPart)
 		}
 	}
 	return nullptr;
+}
+const std::string TypeHelper::getBodyJointName(BodyType type, int jointIndex)
+{
+	for (const auto& j : bodyJoints[type]) {
+		if (j.jointIndex == jointIndex) {
+			return j.name;
+		}
+	}
+	throw std::out_of_range("Joint not found");
 }
 std::vector<const BodyJoint*> TypeHelper::getChildren(BodyType type, int parentPart)
 {
@@ -393,16 +399,6 @@ std::string TypeHelper::getAgentClass(AgentClass aClass)
 	return agentClasses.at(aClass);
 }
 
-DepthType TypeHelper::getDepthType2(int type2)
-{
-	for (const auto& [typeKey, typeName] : depthTypes) {
-		if (typeName == depthTypes2[type2]) {
-			return static_cast<DepthType>(typeKey);
-		}
-	}
-	throw std::out_of_range("depth not found");
-}
-
 std::string TypeHelper::getEntityType(EntityType type)
 {
 	return entityTypes.at(type);
@@ -538,6 +534,7 @@ void TypeHelper::createEntityTypes()
 
 void TypeHelper::createGameTypes()
 {
+	gameTypes[GameType::TYPE_LEVEL] = "LEVEL";
 	gameTypes[GameType::TYPE_PART] = "PART";
 	gameTypes[GameType::TYPE_BODY] = "BODY";
 	gameTypes[GameType::TYPE_PART_ANIM] = "ANIM_PART";
@@ -620,45 +617,6 @@ void TypeHelper::createDepthTypes()
 	depthTypes[DepthType::DEPTH_TREE] = "DEPTH_TREE";
 	depthTypes[DepthType::DEPTH_TREE_UP] = "DEPTH_TREE_UP";
 	depthTypes[DepthType::DEPTH_CLOUD] = "DEPTH_CLOUD";
-}
-
-void TypeHelper::createDepthTypes2()
-{
-	depthTypes2[DepthType2::DEPTH2_GROUND] = "DEPTH_GROUND";
-	depthTypes2[DepthType2::DEPTH2_GROUND_UP] = "DEPTH_GROUND_UP";
-	depthTypes2[DepthType2::DEPTH2_FLOOR] = "DEPTH_FLOOR";
-	depthTypes2[DepthType2::DEPTH2_FLOOR_UP] = "DEPTH_FLOOR_UP";
-	depthTypes2[DepthType2::DEPTH2_CARPET] = "DEPTH_CARPET";
-	depthTypes2[DepthType2::DEPTH2_CARPET_UP] = "DEPTH_CARPET_UP";
-	depthTypes2[DepthType2::DEPTH2_LEFT_FOOT] = "DEPTH_LEFT_FOOT";
-	depthTypes2[DepthType2::DEPTH2_LEFT_FOOT_UP] = "DEPTH_LEFT_FOOT_UP";
-	depthTypes2[DepthType2::DEPTH2_RIGHT_FOOT] = "DEPTH_RIGHT_FOOT";
-	depthTypes2[DepthType2::DEPTH2_RIGHT_FOOT_UP] = "DEPTH_RIGHT_FOOT_UP";
-	depthTypes2[DepthType2::DEPTH2_LEFT_LEG] = "DEPTH_LEFT_LEG";
-	depthTypes2[DepthType2::DEPTH2_LEFT_LEG_UP] = "DEPTH_LEFT_LEG_UP";
-	depthTypes2[DepthType2::DEPTH2_RIGHT_LEG] = "DEPTH_RIGHT_LEG";
-	depthTypes2[DepthType2::DEPTH2_RIGHT_LEG_UP] = "DEPTH_RIGHT_LEG_UP";
-	depthTypes2[DepthType2::DEPTH2_BODY_HIP] = "DEPTH_HIP";
-	depthTypes2[DepthType2::DEPTH2_BODY] = "DEPTH_TORSO";
-	depthTypes2[DepthType2::DEPTH2_BODY_UP] = "DEPTH_TORSO_UP";
-	depthTypes2[DepthType2::DEPTH2_LEFT_HAND] = "DEPTH_LEFT_HAND";
-	depthTypes2[DepthType2::DEPTH2_LEFT_HAND_UP] = "DEPTH_LEFT_HAND_UP";
-	depthTypes2[DepthType2::DEPTH2_RIGHT_HAND] = "DEPTH_RIGHT_HAND";
-	depthTypes2[DepthType2::DEPTH2_RIGHT_HAND_UP] = "DEPTH_RIGHT_HAND_UP";
-	depthTypes2[DepthType2::DEPTH2_LEFT_FOREARM] = "DEPTH_LEFT_FOREARM";
-	depthTypes2[DepthType2::DEPTH2_LEFT_FOREARM_UP] = "DEPTH_LEFT_FOREARM_UP";
-	depthTypes2[DepthType2::DEPTH2_RIGHT_FOREARM] = "DEPTH_RIGHT_FOREARM";
-	depthTypes2[DepthType2::DEPTH2_RIGHT_FOREARM_UP] = "DEPTH_RIGHT_FOREARM_UP";
-	depthTypes2[DepthType2::DEPTH2_LEFT_ARM] = "DEPTH_LEFT_ARM";
-	depthTypes2[DepthType2::DEPTH2_LEFT_ARM_UP] = "DEPTH_LEFT_ARM_UP";
-	depthTypes2[DepthType2::DEPTH2_RIGHT_ARM] = "DEPTH_RIGHT_ARM";
-	depthTypes2[DepthType2::DEPTH2_RIGHT_ARM_UP] = "DEPTH_RIGHT_ARM_UP";
-	depthTypes2[DepthType2::DEPTH2_BODY_NECK] = "DEPTH_BODY_NECK";
-	depthTypes2[DepthType2::DEPTH2_HEAD] = "DEPTH_HEAD";
-	depthTypes2[DepthType2::DEPTH2_HEAD_UP] = "DEPTH_HEAD_UP";
-	depthTypes2[DepthType2::DEPTH2_TREE] = "DEPTH_TREE";
-	depthTypes2[DepthType2::DEPTH2_TREE_UP] = "DEPTH_TREE_UP";
-	depthTypes2[DepthType2::DEPTH2_CLOUD] = "DEPTH_CLOUD";
 }
 
 void TypeHelper::createShapeTypes()
@@ -864,18 +822,18 @@ void TypeHelper::createBodyParts()
 {
 	bodyParts[BodyType::BODY_HUMAN] = std::vector<BodyPart>{
 			{ BodyType::BODY_HUMAN, PartType::PART_HIP, "HIP", 0, -1 },
-			{ BodyType::BODY_HUMAN, PartType::PART_HEAD, "HEAD", 1, -1 },
-			{ BodyType::BODY_HUMAN, PartType::PART_TORSO, "TORSO", 2, -1 },
-			{ BodyType::BODY_HUMAN, PartType::PART_RIGHT_ARM, "RIGHT_ARM", 3, 6 },
-			{ BodyType::BODY_HUMAN, PartType::PART_RIGHT_FOREARM, "RIGHT_FOREARM", 4, 7 },
-			{ BodyType::BODY_HUMAN, PartType::PART_RIGHT_HAND, "RIGHT_HAND", 5, 8 },
-			{ BodyType::BODY_HUMAN, PartType::PART_LEFT_ARM, "LEFT_ARM", 6, 3 },
-			{ BodyType::BODY_HUMAN, PartType::PART_LEFT_FOREARM, "LEFT_FOREARM", 7, 4 },
-			{ BodyType::BODY_HUMAN, PartType::PART_LEFT_HAND, "LEFT_HAND", 8, 5 },
-			{ BodyType::BODY_HUMAN, PartType::PART_RIGHT_LEG, "RIGHT_LEG", 9, 11 },
-			{ BodyType::BODY_HUMAN, PartType::PART_RIGHT_FOOT, "RIGHT_FOOT", 10,12 },
-			{ BodyType::BODY_HUMAN, PartType::PART_LEFT_LEG, "LEFT_LEG", 11, 9 },
-			{ BodyType::BODY_HUMAN, PartType::PART_LEFT_FOOT, "LEFT_FOOT", 12, 10 }
+			{ BodyType::BODY_HUMAN, PartType::PART_TORSO, "TORSO", 1, -1 },
+			{ BodyType::BODY_HUMAN, PartType::PART_HEAD, "HEAD", 2, -1 },
+			{ BodyType::BODY_HUMAN, PartType::PART_LEFT_ARM, "LEFT_ARM", 3, 4 },
+			{ BodyType::BODY_HUMAN, PartType::PART_RIGHT_ARM, "RIGHT_ARM", 4, 3 },
+			{ BodyType::BODY_HUMAN, PartType::PART_LEFT_FOREARM, "LEFT_FOREARM", 5, 6 },
+			{ BodyType::BODY_HUMAN, PartType::PART_RIGHT_FOREARM, "RIGHT_FOREARM", 6, 5 },
+			{ BodyType::BODY_HUMAN, PartType::PART_LEFT_HAND, "LEFT_HAND", 7, 8 },
+			{ BodyType::BODY_HUMAN, PartType::PART_RIGHT_HAND, "RIGHT_HAND", 8, 7 },
+			{ BodyType::BODY_HUMAN, PartType::PART_LEFT_LEG, "LEFT_LEG", 9, 10 },
+			{ BodyType::BODY_HUMAN, PartType::PART_RIGHT_LEG, "RIGHT_LEG", 10, 9 },
+			{ BodyType::BODY_HUMAN, PartType::PART_LEFT_FOOT, "LEFT_FOOT", 11, 12 },
+			{ BodyType::BODY_HUMAN, PartType::PART_RIGHT_FOOT, "RIGHT_FOOT", 12, 11 }
 	};
 	bodyParts[BodyType::BODY_COFFER] = std::vector<BodyPart>{
 		{ BodyType::BODY_COFFER, PartType::PART_COFFER_BASE, "COFFER_BASE", 0, -1 },
@@ -938,18 +896,19 @@ void TypeHelper::createBodyParts()
 void TypeHelper::createBodyJoints()
 {
 	bodyJoints[BodyType::BODY_HUMAN] = std::vector<BodyJoint>{
-		{ BodyType::BODY_HUMAN, "NECK", 0, 2, 1 }, // child: torso -> head
-		{ BodyType::BODY_HUMAN, "HIP_TO_TORSO", 1, 0, 2 }, // child: hip -> torso
-		{ BodyType::BODY_HUMAN, "HIP_TO_RIGHT_LEG", 2, 0, 9 }, // child: hip -> right leg
-		{ BodyType::BODY_HUMAN, "HIP_TO_LEFT_LEG", 3, 0, 11 }, // child: hip -> left leg
-		{ BodyType::BODY_HUMAN, "TORSO_TO_RIGHT_ARM", 4, 2, 3 }, // child: torso -> right arm
-		{ BodyType::BODY_HUMAN, "TORSO_TO_LEFT_ARM", 5, 2, 6 }, // child: torso -> left arm
-		{ BodyType::BODY_HUMAN, "RIGHT_ARM_TO_FOREARM", 6, 3, 4 }, // child: right arm -> right forearm
-		{ BodyType::BODY_HUMAN, "LEFT_ARM_TO_FOREARM", 7, 6, 7 }, // child: left arm -> left forearm
-		{ BodyType::BODY_HUMAN, "RIGHT_FOREARM_TO_HAND", 8, 4, 5 }, // child: right forearm -> right hand
-		{ BodyType::BODY_HUMAN, "LEFT_FOREARM_TO_HAND", 9, 7, 8 }, // child: left forearm -> left hand
-		{ BodyType::BODY_HUMAN, "RIGHT_LEG_TO_FOOT", 10, 9, 10 }, // child: right leg -> right foot
-		{ BodyType::BODY_HUMAN, "LEFT_LEG_TO_FOOT", 11, 11, 12 } // child: left leg -> left foot
+		{ BodyType::BODY_HUMAN, "NECK", 0, 1, 2 }, // child: torso -> head
+		{ BodyType::BODY_HUMAN, "HIP_TO_TORSO", 1, 0, 1 }, // child: hip -> torso
+		{ BodyType::BODY_HUMAN, "HIP_TO_LEFT_LEG", 2, 0, 9 }, // child: hip -> left leg
+		{ BodyType::BODY_HUMAN, "HIP_TO_RIGHT_LEG", 3, 0, 10 }, // child: hip -> right leg
+		{ BodyType::BODY_HUMAN, "TORSO_TO_LEFT_ARM", 4, 1, 3 }, // child: torso -> left arm
+		{ BodyType::BODY_HUMAN, "TORSO_TO_RIGHT_ARM", 5, 1, 4 }, // child: torso -> right arm
+		{ BodyType::BODY_HUMAN, "LEFT_ARM_TO_FOREARM", 6, 3, 5 }, // child: left arm -> left forearm
+		{ BodyType::BODY_HUMAN, "RIGHT_ARM_TO_FOREARM", 7, 4, 6 }, // child: right arm -> right forearm
+		{ BodyType::BODY_HUMAN, "LEFT_FOREARM_TO_HAND", 8, 5, 7 }, // child: left forearm -> left hand
+		{ BodyType::BODY_HUMAN, "RIGHT_FOREARM_TO_HAND", 9, 6, 8 }, // child: right forearm -> right hand
+		{ BodyType::BODY_HUMAN, "LEFT_LEG_TO_FOOT", 10, 9, 11 }, // child: left leg -> left foot
+		{ BodyType::BODY_HUMAN, "RIGHT_LEG_TO_FOOT", 11, 10, 12 } // child: right leg -> right foot
+		
 	};
 	bodyJoints[BodyType::BODY_COFFER] = std::vector<BodyJoint>{
 		{ BodyType::BODY_COFFER, "COFFER", 0, 0, 1 } // child: coffer base -> coffer top

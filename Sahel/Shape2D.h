@@ -75,7 +75,6 @@ class ObjectLoader;
 class ObjectSaver;
 class PartEditor;
 class BodyEditor;
-class ObjectManager;
 class Body;
 
 class Shape2D : public ITransform, public IDraw
@@ -84,7 +83,6 @@ class Shape2D : public ITransform, public IDraw
 	friend ObjectSaver;
 	friend PartEditor;
 	friend BodyEditor;
-	friend ObjectManager;
 	friend Body;
 
 public:
@@ -109,6 +107,8 @@ public:
 	virtual void drawDebug(NS2::DebugRenderer& debugRenderer, const NS2::ColorRGBA8& color) const override;
 
 	virtual glm::vec2 getPos() const override;
+	virtual glm::vec2 getDims() const override { return m_dimensions; }
+	virtual glm::vec2 getCenter() const { return m_center; }
 	virtual glm::vec2 getScale() const override { return m_scale; }
 	virtual float getAngle() const override { return m_angle; }
 
@@ -116,12 +116,7 @@ public:
 	virtual void rotate(float angle, glm::vec2 pos) override;
 	virtual void scale(glm::vec2 scale) override;
 	virtual void scale(glm::vec2 scale, glm::vec2 pos) override;
-
 	virtual void incrPos(glm::vec2 pos) override;
-	virtual void setPos(glm::vec2 pos) override;
-	virtual void setCenter(glm::vec2 center) override;
-	virtual void setAngle(float angle) override;
-	virtual void setAngle(float angle, glm::vec2 pos) override;
 
 	/* SETTERS */
 	void setCircle(float centerX, float centerY, float radius);
@@ -130,8 +125,6 @@ public:
 	void setHeight(float height);
 
 	/* GETTERS */
-	glm::vec2 getDims() const { return m_dimensions; }
-	glm::vec2 getCenter() const { return m_center; }
 	glm::vec2 getPos(unsigned int index) const { return m_points.at(index); }
 	const std::vector<glm::vec2>& getPoints() const { return m_points; }
 
@@ -159,9 +152,6 @@ private:
 	bool addPoint(float x, float y);
 	bool deletePoint(unsigned int pt);
 	void setType(Shape2DType newType);
-	bool resize(const glm::vec2& target, const glm::vec2& init, float r);
-	void move(unsigned int p1, unsigned int p2, float dist);
-	float computeDist(const glm::vec2& target, const glm::vec2& init);
 	void setPoint(unsigned int index, glm::vec2 point);
 	void updateDimensions();
 

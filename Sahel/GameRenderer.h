@@ -43,7 +43,7 @@ public:
 	* \param level : level
 	*/
 	void render(NS2::Camera& camera, Level& level);
-	void render(NS2::Camera& camera, Level& level, EditorGui& editor);
+	void render(NS2::Camera& camera, EditorGui& editor);
 
 	/*!
 	* \brief disposes of all render stuff.

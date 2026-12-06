@@ -36,10 +36,10 @@
         "type": 2
     },
     "hidden": false,
-    "index": 10,
+    "index": 12,
     "material": 1,
-    "opposite_part": 12,
-    "parent_joint": 10,
+    "opposite_part": 11,
+    "parent_joint": 11,
     "path": "../Objects/PART/RIGHT_FOOT_PART_1.json",
     "scalable": false,
     "shape": {

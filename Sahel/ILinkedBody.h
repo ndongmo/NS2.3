@@ -35,7 +35,6 @@ public:
 	void lincrPos(glm::vec2 pos);
 	void lsetPos(glm::vec2 pos);
 	void lsetCenter(glm::vec2 center);
-	void lsetAngle(float angle, glm::vec2 pos);
 
 protected:
 	std::vector<ITransform*> m_links;

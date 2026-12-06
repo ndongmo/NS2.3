@@ -1,6 +1,6 @@
 {
     "child_joints": [
-        7
+        6
     ],
     "collide": true,
     "drawshape": {
@@ -38,10 +38,10 @@
         "type": 2
     },
     "hidden": false,
-    "index": 6,
+    "index": 3,
     "material": 1,
-    "opposite_part": 3,
-    "parent_joint": 5,
+    "opposite_part": 4,
+    "parent_joint": 4,
     "path": "../Objects/PART/LEFT_ARM_PART_ROBOT-1.json",
     "scalable": false,
     "shape": {

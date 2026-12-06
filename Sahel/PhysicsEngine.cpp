@@ -185,7 +185,7 @@ void PhysicsEngine::step(Level& level, float deltaTime)
 
 void PhysicsEngine::step(Entity* e)
 {
-	if (e->getNodeIndex() >= 0 && e->getLevelIndex() >= 0)
+	if (e->getNodeIndex() >= 0 && e->getIndex() >= 0)
 	{
 		e->updateAABB(m_tree.m_nodes[e->getNodeIndex()].aabb);
 		m_tree.updateNode(e->getNodeIndex());
@@ -411,7 +411,7 @@ void PhysicsEngine::drawDebug(NS2::DebugRenderer& debugRenderer, const NS2::Colo
 void PhysicsEngine::updateEntities(std::vector<Entity*> entities)
 {
 	for (Entity* e : entities) {
-		if (e->getLevelIndex() >= 0) {
+		if (e->getIndex() >= 0) {
 			if (e->getState() != EntityState::STATIC) {
 				m_dynamicBodies[e->getEngineIndex()] = e;
 				if (e->getNodeIndex() >= 0) {

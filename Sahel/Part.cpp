@@ -64,6 +64,16 @@ glm::vec2 Part::getPos() const
 	return m_drawShape.getPos();
 }
 
+glm::vec2 Part::getDims() const
+{
+	return m_drawShape.getDims();
+}
+
+glm::vec2 Part::getCenter() const
+{
+	return m_drawShape.getCenter();
+}
+
 float Part::getAngle() const
 {
 	return m_drawShape.getAngle();
@@ -83,34 +93,12 @@ void Part::incrPos(glm::vec2 offset)
 	lincrPos(offset);
 }
 
-void Part::incrScale(glm::vec2 value)
-{
-	value = (value / m_drawShape.getScale()) + glm::vec2(1.0f);
-	scale(value);
-}
-
-void Part::setPos(glm::vec2 pos)
-{
-	incrPos(pos - m_drawShape.getPos());
-}
-
-void Part::setScale(glm::vec2 value)
-{
-	value = value / m_drawShape.getScale();
-	scale(value);
-}
-
-void Part::setCenter(glm::vec2 center)
-{
-	incrPos(center - m_drawShape.getCenter());
-}
-
 void Part::rotate(float angle)
 {
-	m_drawShape.rotate(angle, m_shape.getCenter());
-	m_shape.rotate(angle);
+	m_drawShape.rotate(angle);
+	m_shape.rotate(angle, m_drawShape.getCenter());
 
-	lrotate(angle, m_shape.getCenter());
+	lrotate(angle, m_drawShape.getCenter());
 }
 
 void Part::rotate(float angle, glm::vec2 pos)
@@ -119,22 +107,6 @@ void Part::rotate(float angle, glm::vec2 pos)
 	m_shape.rotate(angle, pos);
 
 	lrotate(angle, pos);
-}
-
-void Part::setAngle(float angle)
-{
-	m_drawShape.setAngle(angle);
-	m_shape.setAngle(angle);
-
-	lsetAngle(angle, m_shape.getCenter());
-}
-
-void Part::setAngle(float angle, glm::vec2 pos)
-{
-	m_drawShape.setAngle(angle, pos);
-	m_shape.setAngle(angle, pos);
-
-	lsetAngle(angle, pos);
 }
 
 void Part::scale(glm::vec2 scale)

@@ -143,10 +143,19 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Animator.h" />
+    <ClInclude Include="AnimClip.h" />
     <ClInclude Include="App.h" />
     <ClInclude Include="Body.h" />
+    <ClInclude Include="BodyAnimator.h" />
+    <ClInclude Include="BodyClip.h" />
     <ClInclude Include="BodyEditor.h" />
+    <ClInclude Include="EmitterEditor.h" />
+    <ClInclude Include="EmitterParticlePool.h" />
     <ClInclude Include="Part.h" />
+    <ClInclude Include="PartAnimator.h" />
+    <ClInclude Include="PartAnimEditor.h" />
+    <ClInclude Include="PartClip.h" />
     <ClInclude Include="PartEditor.h" />
     <ClInclude Include="CollisionManager.h" />
     <ClInclude Include="DynamicTree.h" />
@@ -157,7 +166,7 @@
     <ClInclude Include="GameRenderer.h" />
     <ClInclude Include="GameScreen.h" />
     <ClInclude Include="IDraw.h" />
-    <ClInclude Include="IFileManager.h" />
+    <ClInclude Include="IComponent.h" />
     <ClInclude Include="ILinkedBody.h" />
     <ClInclude Include="ITransform.h" />
     <ClInclude Include="Joint2D.h" />
@@ -176,23 +185,43 @@
     <ClInclude Include="ObjectLoader.h" />
     <ClInclude Include="ObjectManager.h" />
     <ClInclude Include="ObjectSaver.h" />
+    <ClInclude Include="Particle.h" />
+    <ClInclude Include="ParticleEngine.h" />
+    <ClInclude Include="ParticlePool.h" />
     <ClInclude Include="PathHelper.h" />
     <ClInclude Include="PhysicsEngine.h" />
     <ClInclude Include="Projectile.h" />
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="ScreenIndices.h" />
     <ClInclude Include="Shape2D.h" />
+    <ClInclude Include="Sprite.h" />
+    <ClInclude Include="SpriteEditor.h" />
+    <ClInclude Include="FontParticlePool.h" />
+    <ClInclude Include="SpriteParticlePool.h" />
     <ClInclude Include="Tile.h" />
     <ClInclude Include="TileEditor.h" />
     <ClInclude Include="TileGrid.h" />
     <ClInclude Include="TileRenderer.h" />
+    <ClInclude Include="TransitionAnimator.h" />
+    <ClInclude Include="TransitionClip.h" />
     <ClInclude Include="Types.h" />
+    <ClInclude Include="Weather.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Animator.cpp" />
+    <ClCompile Include="AnimClip.cpp" />
     <ClCompile Include="App.cpp" />
     <ClCompile Include="Body.cpp" />
+    <ClCompile Include="BodyAnimator.cpp" />
+    <ClCompile Include="BodyClip.cpp" />
     <ClCompile Include="BodyEditor.cpp" />
+    <ClCompile Include="EmitterEditor.cpp" />
+    <ClCompile Include="EmitterParticlePool.cpp" />
+    <ClCompile Include="ITransform.cpp" />
     <ClCompile Include="Part.cpp" />
+    <ClCompile Include="PartAnimator.cpp" />
+    <ClCompile Include="PartAnimEditor.cpp" />
+    <ClCompile Include="PartClip.cpp" />
     <ClCompile Include="PartEditor.cpp" />
     <ClCompile Include="CollisionManager.cpp" />
     <ClCompile Include="EditorGui.cpp" />
@@ -216,15 +245,23 @@
     <ClCompile Include="ObjectLoader.cpp" />
     <ClCompile Include="ObjectManager.cpp" />
     <ClCompile Include="ObjectSaver.cpp" />
+    <ClCompile Include="ParticleEngine.cpp" />
     <ClCompile Include="PhysicsEngine.cpp" />
     <ClCompile Include="Projectile.cpp" />
     <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="Shape2D.cpp" />
+    <ClCompile Include="Sprite.cpp" />
+    <ClCompile Include="SpriteEditor.cpp" />
+    <ClCompile Include="FontParticlePool.cpp" />
+    <ClCompile Include="SpriteParticlePool.cpp" />
     <ClCompile Include="Tile.cpp" />
     <ClCompile Include="TileEditor.cpp" />
     <ClCompile Include="TileGrid.cpp" />
     <ClCompile Include="TileRenderer.cpp" />
+    <ClCompile Include="TransitionAnimator.cpp" />
+    <ClCompile Include="TransitionClip.cpp" />
     <ClCompile Include="Types.cpp" />
+    <ClCompile Include="Weather.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

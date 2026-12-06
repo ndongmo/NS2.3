@@ -14,9 +14,14 @@ class Shape2D;
 class Part;
 class Body;
 class Light;
+class Sprite;
 class Tile;
 class Entity;
 class Level;
+class Emitter;
+class AnimClip;
+class PartClip;
+class IComponent;
 
 namespace NS2 {
     class TileSheet;
@@ -30,11 +35,16 @@ public:
 	static json save(const Entity& e);
 	static json save(const Tile& t);
 	static json save(const Light& l);
+    static json save(const Sprite& s);
     static json save(const Body& b);
     static json save(const Part& bp);
+    static json save(const Emitter& e);
+    static json save(const AnimClip& ac);
+	static json save(const PartClip& pac);
 
 private:
     /** Helper save methods **/
     static json save(const Shape2D& s);
     static json save(const NS2::TileSheet& ts);
+    static json saveComponent(const IComponent& c);
 };

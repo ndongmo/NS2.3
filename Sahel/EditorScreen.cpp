@@ -28,7 +28,7 @@ void EditorScreen::onEntry()
 	float screenHeight = (float)m_game.getWindow().getScreenHeight();
 
 	m_camera.init(screenWidth, screenHeight);
-	m_camera.setPosition(glm::vec3(screenWidth / 2.0f, screenHeight / 2.0f, 0.0f));
+	m_camera.setPosition(glm::vec2(screenWidth / 2.0f, screenHeight / 2.0f));
 	m_camera.update();
 
 	TypeHelper::init();
@@ -39,15 +39,11 @@ void EditorScreen::onEntry()
 	m_physicEng.init(0);
 
 	m_state = NS2::ScreenState::RUNNING;
-
-	//m_objManager.convertParts();
-	//m_objManager.convertBodies();
 }
 
 void EditorScreen::onExit()
 {
 	m_editorGui.clear();
-	m_level.clear();
 	m_objManager.purgeCache();
 	m_physicEng.dispose();
 	m_renderer.dispose();
@@ -57,14 +53,16 @@ void EditorScreen::onExit()
 
 void EditorScreen::update()
 {
-	handleInputEvent(m_game.getElapsedTime());
+	float deltaTime = m_game.getElapsedTime();
+	handleInputEvent(deltaTime);
+	m_editorGui.update(deltaTime);
 	m_camera.update();
 }
 
 void EditorScreen::draw()
 {
 	m_editorGui.render();
-	m_renderer.render(m_camera, m_level, m_editorGui);
+	m_renderer.render(m_camera, m_editorGui);
 }
 
 void EditorScreen::requestExit()
@@ -79,7 +77,7 @@ int EditorScreen::getPreviousSCreenIndex() const
 
 void EditorScreen::handleInputEvent(float deltaTime)
 {
-	float stepVelocity = 200.0f * deltaTime;
+	float stepVelocity = deltaTime * 10;
 	glm::vec2 currentPos = m_camera.getPosition();
 	auto& evh = getEventHandler();
 

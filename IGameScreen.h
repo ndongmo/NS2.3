@@ -85,6 +85,7 @@ namespace NS2
 		/* GETTERS */
 		EventHandler& getEventHandler();
 		IMainGame& getGame() { return m_game; }
+		Camera& getCamera() { return m_camera; }
 
 		// SETTERS
 		void setScreenState(ScreenState state)

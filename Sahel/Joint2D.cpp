@@ -26,7 +26,7 @@ void Joint2D::rotate(float angle)
 	this->angle = MathUtils::normalizeAngle(this->angle);
 }
 
-void Joint2D::correctValue(Move2D& m)
+void Joint2D::correctValue(Move2D& m) const
 {
 	if (value.a + m.a > upper.a) m.a = upper.a - value.a;
 	if (value.a + m.a < lower.a) m.a = lower.a - value.a;
@@ -34,6 +34,10 @@ void Joint2D::correctValue(Move2D& m)
 	if (value.pos.x + m.pos.x < lower.pos.x) m.pos.x = lower.pos.x - value.pos.x;
 	if (value.pos.y + m.pos.y > upper.pos.y) m.pos.y = upper.pos.y - value.pos.y;
 	if (value.pos.y + m.pos.y < lower.pos.y) m.pos.y = lower.pos.y - value.pos.y;
+}
 
+void Joint2D::incrValue(Move2D& m)
+{
+	correctValue(m);
 	value += m;
 }

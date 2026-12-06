@@ -1,6 +1,6 @@
 {
     "child_joints": [
-        11
+        10
     ],
     "collide": true,
     "drawshape": {
@@ -38,10 +38,10 @@
         "type": 2
     },
     "hidden": false,
-    "index": 11,
+    "index": 9,
     "material": 1,
-    "opposite_part": 9,
-    "parent_joint": 3,
+    "opposite_part": 10,
+    "parent_joint": 2,
     "path": "../Objects/PART/LEFT_LEG_PART_GREEN-1.json",
     "scalable": false,
     "shape": {

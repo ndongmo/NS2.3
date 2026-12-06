@@ -9,22 +9,20 @@
 #pragma once
 
 #include "Part.h"
-#include "IFileManager.h"
+#include "IComponent.h"
 #include "MoveChange.h"
 
 class ObjectLoader;
 class ObjectSaver;
 class BodyEditor;
-class ObjectManager;
 
 #define SPEED_FACTOR 0.006f
 
-class Body : public ITransform, public IDraw, public IFileManager
+class Body : public ITransform, public IComponent
 {
 	friend ObjectLoader;
 	friend ObjectSaver;
 	friend BodyEditor;
-	friend ObjectManager;
 
 public:
 	
@@ -147,7 +145,14 @@ public:
 #pragma region
 	virtual void draw(NS2::SpriteBatch& spriteBatch) const override;
 	virtual void drawDebug(NS2::DebugRenderer& debugRenderer, const NS2::ColorRGBA8& color) const override;
+	virtual const ITransform* getIBody() const override { return this; }
 	virtual glm::vec2 getPos() const override;
+	virtual glm::vec2 getCenter() const override;
+	virtual glm::vec2 getDims() const override {
+		return (m_parts.size() == 1) ?
+			m_parts[0].getDrawShape().getDims() :
+			m_shape.getDims();
+	}
 	virtual glm::vec2 getScale() const override {
 		if (!m_parts.empty())	return m_parts[0].getShape().getScale();
 		else					return m_shape.getScale();
@@ -163,10 +168,11 @@ public:
 	virtual void rotate(float angle, glm::vec2 pos) override;
 	virtual void scale(glm::vec2 scale) override;
 	virtual void incrPos(glm::vec2 offset) override;
-	virtual void setPos(glm::vec2 pos) override;
-	virtual void setScale(glm::vec2 scale) override;
-	virtual void setCenter(glm::vec2 center) override;
-	virtual void setAngle(float angle) override;
+
+	using ITransform::setPos;
+	using ITransform::setAngle;
+	using ITransform::setScale;
+
 #pragma endregion VIRTUAL PUBLIC METHODS -------------------------------------------------------------------------------
 
 #pragma region
@@ -175,8 +181,6 @@ public:
 	float getASpeed() const { return m_angularSpeed; }
 	float getOrientation() const{ return m_orientation; }
 	float getAngularVelocity() const { return m_angularVelocity; }
-	int getParentPart(unsigned int partIndex) const;
-	int getParentJoint(unsigned int partIndex) const;
 	const std::vector<Part>& getParts() const { return m_parts; }
 	const std::vector<Joint2D>& getJoints() const { return m_joints; }
 	const Shape2D& getShape() const { return m_shape; }
@@ -188,23 +192,17 @@ public:
 	}
 	
 	float getWidth() const {
-		return (!m_parts.empty()) ? 
-			m_parts[0].getShape().getWidth() :
+		return (m_parts.size() == 1) ?
+			m_parts[0].getDrawShape().getWidth() :
 			m_shape.getWidth();
 	}
 	float getHeight() const {
-		return (!m_parts.empty()) ?
-			m_parts[0].getShape().getHeight() :
+		return (m_parts.size() == 1) ?
+			m_parts[0].getDrawShape().getHeight() :
 			m_shape.getHeight();
-	}
-	glm::vec2 getDims() const {
-		return (!m_parts.empty()) ?
-			m_parts[0].getShape().getDims() :
-			m_shape.getDims();
 	}
 	glm::vec2 getImpulse() const{ return m_forces; }
 	float getDepth() const;
-	glm::vec2 getCenter() const;
 
 	std::vector<Joint2D>& getJoints() { return m_joints; }
 	Shape2D& getShape() { return m_shape; }
@@ -214,6 +212,7 @@ public:
 	MaterialType getMaterial() const { return m_material; }
 	BodyType getType() const { return m_type; }
 	glm::vec2 getMidleFacePoint() const;
+	int getOppositeJoint(int jointIndex) const;
 #pragma endregion GETTER METHODS  ---------------------------------------------------------------------------------------
 
 #pragma region
@@ -227,6 +226,8 @@ public:
 protected:
 
 #pragma region
+	virtual ITransform* getIBody() override { return this; }
+
 	/*!
 	* \brief Update the surronding shape circle of the body.
 	*/

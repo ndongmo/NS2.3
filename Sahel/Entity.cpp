@@ -14,7 +14,7 @@ void Entity::reset()
 	m_body = Body();
 	m_nodeIndex = -1;
 	m_engineIndex = -1;
-	m_levelIndex = -1;
+	m_index = -1;
 }
 
 std::ostream& operator<<(std::ostream& os, const Entity& e)
@@ -28,11 +28,6 @@ std::ostream& operator<<(std::ostream& os, const Entity& e)
 		;
 }
 
-bool Entity::isType(EntityType type)
-{
-	return (m_type & type) != 0;
-}
-
 void Entity::applyForces(float deltaTime)
 {
 	m_body.applyForces(deltaTime);
@@ -44,8 +39,8 @@ void Entity::addChange(const MoveChange& mc)
 		addImpulse(mc.pos);
 	if (mc.scale.x != 0.0f || mc.scale.y != 0.0f)
 		m_body.incrScale(mc.scale);
-	if (mc.r != 0 || mc.g != 0 && mc.b != 0 || mc.alpha != 0)
-		m_body.incrColor((int16_t)mc.r, (int16_t)mc.g, (int16_t)mc.b, (int16_t)mc.alpha);
+	if (!mc.isColorNull())
+		m_body.incrColor((int16_t)mc.color.r, (int16_t)mc.color.g, (int16_t)mc.color.b, (int16_t)mc.color.a);
 }
 
 bool Entity::checkCollision(Level& level, Entity* e)

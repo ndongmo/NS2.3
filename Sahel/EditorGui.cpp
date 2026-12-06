@@ -15,6 +15,10 @@
 #include "PartEditor.h"
 #include "BodyEditor.h"
 #include "LevelEditor.h"
+#include "SpriteEditor.h"
+#include "EmitterEditor.h"
+#include "PartAnimEditor.h"
+#include "IComponent.h"
 
 #include <IMainGame.h>
 #include <imgui/imgui.h>
@@ -35,6 +39,22 @@ EditorGui::EditorGui(EditorScreen& parent) :
 
 EditorGui::~EditorGui() = default;
 
+void EditorGui::update(float deltaTime)
+{
+	if (m_simulationOn) {
+		auto editor = getCurrentEditor();
+		if (editor != nullptr && editor->needSimulation()) {
+			if (m_simulationFactor < -1.0f) {
+				deltaTime = deltaTime / -m_simulationFactor;
+			}
+			else if (m_simulationFactor > 1.0f) {
+				deltaTime = deltaTime * m_simulationFactor;
+			}
+			editor->simulate(deltaTime);
+		}
+	}
+}
+
 void EditorGui::initGui()
 {
 	NS2::IGuiWindow::initGui();
@@ -44,10 +64,14 @@ void EditorGui::initGui()
 	setPosition(glm::vec2(0.0f, 0.0f));
 
 	m_editors.resize(GameType::TYPE_COUNT);
+	m_editors[GameType::TYPE_LEVEL] = std::make_unique<LevelEditor>(*this);
 	m_editors[GameType::TYPE_TILE] = std::make_unique<TileEditor>(*this);
 	m_editors[GameType::TYPE_LIGHT] = std::make_unique<LightEditor>(*this);
+	m_editors[GameType::TYPE_SPRITE] = std::make_unique<SpriteEditor>(*this);
 	m_editors[GameType::TYPE_PART] = std::make_unique<PartEditor>(*this);
 	m_editors[GameType::TYPE_BODY] = std::make_unique<BodyEditor>(*this);
+	m_editors[GameType::TYPE_EMITTER] = std::make_unique<EmitterEditor>(*this);
+	m_editors[GameType::TYPE_PART_ANIM] = std::make_unique<PartAnimEditor>(*this);
 
 	m_objects.resize(GameType::TYPE_COUNT, std::vector<std::string>());
 
@@ -74,7 +98,6 @@ void EditorGui::clear()
 	m_previousModal = ModalType::NONE;
 	m_activeTool = ToolType::SELECT;
 	m_debugMask = DebugType::DEBUG;
-	m_levelEditor = nullptr;
 
 	m_assets.clear();
 	m_editors.clear();
@@ -178,12 +201,7 @@ void EditorGui::onDraw()
 
 	if (ImGui::Begin("Creation Panel##LeftOverlay", nullptr, overlayFlags))
 	{
-		if (m_onLevel && m_levelEditor != nullptr) {
-			m_levelEditor->drawLeftSidebar();
-		}
-		else {
-			drawLeftSidebar();
-		}
+		drawLeftSidebar();
 	}
 	ImGui::End(); // Close Left Overlay panel context
 
@@ -202,12 +220,7 @@ void EditorGui::onDraw()
 	}
 	if (ImGui::Begin(title.c_str(), nullptr, overlayFlags))
 	{
-		if (m_onLevel && m_levelEditor != nullptr) {
-			m_levelEditor->drawRightSidebar();
-		}
-		else {
-			drawRightSidebar();
-		}
+		drawRightSidebar();
 	}
 	ImGui::End(); // Close Right Overlay panel context
 
@@ -220,6 +233,40 @@ void EditorGui::onDraw()
 	handleInputEvent();
 }
 
+void EditorGui::setDebug(int typeMask, bool enable)
+{
+	if (enable) { m_debugMask |= typeMask; }
+	else		{ m_debugMask &= ~typeMask; }
+}
+
+void EditorGui::setCameraPos(glm::vec2 pos)
+{
+	m_parent.getCamera().setPosition(pos);
+}
+
+void EditorGui::setCameraScale(float scale)
+{
+	m_parent.getCamera().setScale(scale);
+}
+
+void EditorGui::startSimulation()
+{
+	auto* editor = getCurrentEditor();
+	if (editor != nullptr && editor->needSimulation()) {
+		editor->startSimulation();
+		m_simulationOn = true;
+	}
+}
+
+void EditorGui::stopSimulation()
+{
+	auto* editor = getCurrentEditor();
+	if (editor != nullptr && editor->needSimulation()) {
+		editor->stopSimulation();
+		m_simulationOn = false;
+	}
+}
+
 NS2::ResourceManager& EditorGui::getResourceManager() const
 {
 	return m_parent.getGame().getResourceManager();
@@ -230,9 +277,10 @@ ObjectManager& EditorGui::getObjectManager() const
 	return static_cast<EditorScreen&>(m_parent).getObjectManager();
 }
 
-Level& EditorGui::getLevel() const
+glm::vec3 EditorGui::getAmbient()
 {
-	return static_cast<EditorScreen&>(m_parent).getLevel();
+	auto* editor = getCurrentEditor();
+	return editor != nullptr ? editor->getAmbient() : glm::vec3(1.0f);
 }
 
 glm::vec2 EditorGui::getScreenSize() const
@@ -249,16 +297,42 @@ glm::vec2 EditorGui::getScreenCenter() const
 
 AbstractEditor* EditorGui::getCurrentEditor()
 {
-	if (m_onLevel && m_levelEditor != nullptr) {
-		return m_levelEditor.get();
-	}
-	else if (m_selectedObjectIndex >= 0 && m_selectedTypeIndex >= 0 &&
+	if (m_selectedObjectIndex >= 0 && m_selectedTypeIndex >= 0 &&
 		m_editors[m_selectedTypeIndex].get() != nullptr) {
 		return m_editors[m_selectedTypeIndex].get();
 	}
 	else {
 		return nullptr;
 	}
+}
+
+AbstractEditor* EditorGui::getEditor(int type)
+{
+	if (type >= 0 && m_editors[type].get() != nullptr) {
+		return m_editors[type].get();
+	}
+	else {
+		return nullptr;
+	}
+}
+
+IComponent* EditorGui::loadObject(int type, int index)
+{
+	AbstractEditor* currentEditor = getEditor(type);
+	if (currentEditor && index >= 0) {
+		const std::string path = m_objects[type][index];
+		bool flag = currentEditor->load(path);
+		if (flag) {
+			return currentEditor->getComponent();
+		}
+	}
+	return nullptr;
+}
+
+bool EditorGui::isSelectedEditor(int type)
+{
+	return m_selectedObjectIndex >= 0 && m_editors[type] != nullptr 
+		&& m_editors[type].get() == getCurrentEditor();
 }
 
 const std::vector<std::string>& EditorGui::getObjects(int typeIndex)
@@ -269,31 +343,9 @@ const std::vector<std::string>& EditorGui::getObjects(int typeIndex)
 
 void EditorGui::drawToolBar()
 {
+	int activeTool = m_activeTool;
 	float groupHeight = TOOLBAR_HEIGHT - (ImGui::GetStyle().WindowPadding.y * 2);
-	/* Creation Mode Group */
-	if (ImGui::BeginChild("Mode", ImVec2(100.0f, groupHeight), ImGuiChildFlags_Borders)) {
-		ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetStyle().FramePadding.x);
-		ImGui::Text("Edition Mode");
-		ImGui::Separator();
-		if (ImGui::RadioButton("Creation", &m_onLevel, 0)) {
-			if (m_needSave) {
-				m_activeModal = ModalType::CHANGE_MODE;
-			}
-			else {
-				changeMode();
-			}
-		}
-		if (ImGui::RadioButton("Level", &m_onLevel, 1)) {
-			if (m_needSave) {
-				m_activeModal = ModalType::CHANGE_MODE;
-			}
-			else {
-				changeMode();
-			}
-		}
-	}
-	ImGui::EndChild();
-	ImGui::SameLine();
+	auto editor = getCurrentEditor();
 	/* Toolbox Group */
 	if (ImGui::BeginChild("Toolbox", ImVec2(300.0f, groupHeight), ImGuiChildFlags_Borders)) {
 		ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetStyle().FramePadding.x);
@@ -307,16 +359,21 @@ void EditorGui::drawToolBar()
 		ImGui::SameLine();
 		ImGui::RadioButton("Rotate", &m_activeTool, ToolType::ROTATE);
 
-		if (m_onLevel && m_levelEditor != nullptr) {
+		if (isSelectedEditor(GameType::TYPE_LEVEL)) {
 			ImGui::RadioButton("Attach", &m_activeTool, ToolType::ATTACH);
 			ImGui::SameLine();
 			ImGui::RadioButton("Copy", &m_activeTool, ToolType::COPY);
 			ImGui::SameLine();
 			ImGui::RadioButton("Place", &m_activeTool, ToolType::PLACE);
+			ImGui::SameLine();
+			ImGui::RadioButton("Delete", &m_activeTool, ToolType::DELETE);
 		}
 	}
 	ImGui::EndChild();
 	ImGui::SameLine();
+	if (m_activeTool != activeTool && editor != nullptr) {
+		editor->toolChanged();
+	}
 	/* Debugging Group */
 	if (ImGui::BeginChild("Debugging", ImVec2(220.0f, groupHeight), ImGuiChildFlags_Borders)) {
 		ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetStyle().FramePadding.x);
@@ -326,7 +383,7 @@ void EditorGui::drawToolBar()
 		ImGui::SameLine();
 		drawCheckbox("Selected", m_debugMask, DebugType::SELECTED);
 
-		if (m_onLevel && m_levelEditor != nullptr) {
+		if (isSelectedEditor(GameType::TYPE_LEVEL)) {
 			ImGui::SameLine();
 			drawCheckbox("Entity", m_debugMask, DebugType::ENTITIES);
 			drawCheckbox("Tree", m_debugMask, DebugType::TREE);
@@ -349,31 +406,30 @@ void EditorGui::drawToolBar()
 		}
 	}
 	ImGui::EndChild();
-	auto editor = getCurrentEditor();
-	if (editor != nullptr && editor->hasAnim()) {
+	if (editor != nullptr && editor->needSimulation()) {
 		ImGui::SameLine();
 		/* Animation Group */
 		if (ImGui::BeginChild("Animation", ImVec2(115.0f, groupHeight), ImGuiChildFlags_Borders)) {
 			const ImVec2 dims = ImVec2(50.0f, 0.0f);
-			const bool animOn = m_animOn;
+			const bool simulationOn = m_simulationOn;
 			ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetStyle().FramePadding.x);
-			ImGui::Text("Animation");
+			ImGui::Text("Simulation");
 			ImGui::Separator();
-			if (animOn) ImGui::BeginDisabled();
+			if (simulationOn) ImGui::BeginDisabled();
 			if (ImGui::Button("Start", dims)) {
-				editor->startAnim();
-				m_animOn = true;
+				editor->startSimulation();
+				m_simulationOn = true;
 			}
-			if (animOn) ImGui::EndDisabled();
+			if (simulationOn) ImGui::EndDisabled();
 			else		  ImGui::BeginDisabled();
 			ImGui::SameLine();
 			if (ImGui::Button("Stop", dims)) {
-				editor->stopAnim();
-				m_animOn = false;
+				editor->stopSimulation();
+				m_simulationOn = false;
 			}
-			if (!animOn) ImGui::EndDisabled();
+			if (!simulationOn) ImGui::EndDisabled();
 			ImGui::PushItemWidth((dims.x * 2) + ImGui::GetStyle().ItemSpacing.x);
-			ImGui::SliderFloat("##Factor", &m_animFactor, 0.1f, 10.0f, "%.2f");
+			ImGui::SliderFloat("##Factor", &m_simulationFactor, -100.0f, 100.0f, "%.f");
 			ImGui::PopItemWidth();
 		}
 		ImGui::EndChild();
@@ -385,13 +441,13 @@ void EditorGui::drawToolBar()
 		ImGui::Text("Camera");
 		ImGui::Separator();
 		ImGui::PushItemWidth(100.0f);
-		float cameraScale = static_cast<EditorScreen&>(m_parent).getCamera().getScale();
+		float cameraScale = m_parent.getCamera().getScale();
 		if (ImGui::SliderFloat("Scale", &cameraScale, CAMERA_SCALE_MIN, CAMERA_SCALE_MAX, "%.2f")) {
-			static_cast<EditorScreen&>(m_parent).getCamera().setScale(cameraScale);
+			m_parent.getCamera().setScale(cameraScale);
 		}
-		glm::vec2 cameraPos = static_cast<EditorScreen&>(m_parent).getCamera().getPosition();
+		glm::vec2 cameraPos = m_parent.getCamera().getPosition();
 		if (ImGui::DragFloat2("[X Y]", &cameraPos.x, 10.0f, 0.0f, 0.0f, "%.2f")) {
-			static_cast<EditorScreen&>(m_parent).getCamera().setPosition(cameraPos);
+			m_parent.getCamera().setPosition(cameraPos);
 		}
 		ImGui::PopItemWidth();
 	}
@@ -421,33 +477,16 @@ void EditorGui::drawToolBar()
 void EditorGui::drawLeftSidebar()
 {
 	ImGui::Text("Choose Object type:");
-	ImGui::SetNextItemWidth(-1.0f);
 
-	std::string previewText;
-	if (m_selectedTypeIndex < 0) {
-		previewText = "-- Select Object Type --";
-	}
-	else {
-		previewText = TypeHelper::gameTypes[m_selectedTypeIndex];
-	}
-
-	if (ImGui::BeginCombo("##SpawnTypeMap", previewText.c_str())) {
-		for (const auto& [typeKey, typeName] : m_objectTypes) {
-			bool isSelected = m_selectedTypeIndex == typeKey;
-			if (ImGui::Selectable(typeName.c_str(), isSelected) && !isSelected) {
-				if (m_needSave) {
-					m_pendingTypeIndex = typeKey;
-					m_activeModal = ModalType::CHANGE_TYPE;
-				}
-				else {
-					changeType(typeKey);
-				}
-			}
-			if (isSelected) {
-				ImGui::SetItemDefaultFocus();
-			}
+	int typekey = -1;
+	if (drawGameType(m_selectedTypeIndex, typekey)) {
+		if (m_needSave) {
+			m_pendingTypeIndex = typekey;
+			m_activeModal = ModalType::CHANGE_TYPE;
 		}
-		ImGui::EndCombo();
+		else {
+			changeType(typekey);
+		}
 	}
 
 	// INTERACTIVE MODAL CREATION PROMPT
@@ -509,21 +548,14 @@ void EditorGui::drawLeftSidebar()
 	ImGui::Text("Choose Object instance:");
 
 	if (typeIsSelected) {
-		if (ImGui::BeginListBox("##HierarchyList", ImVec2(-1.0f, -1.0f))) {
-			for (int i = 0; i < (int)m_objects[m_selectedTypeIndex].size(); i++) {
-				bool isSelected = (m_selectedObjectIndex == i);
-				std::string listLabel = PathHelper::getFileName(m_objects[m_selectedTypeIndex][i]);
-				if (ImGui::Selectable(listLabel.c_str(), isSelected) && !isSelected) {
-					if (m_needSave) {
-						m_pendingObjectIndex = i;
-						m_activeModal = ModalType::CHANGE_OBJECT;
-					}
-					else {
-						changeObject(i);
-					}
-				}
+		if (drawObjects(m_selectedTypeIndex, m_selectedObjectIndex, typekey)) {
+			if (m_needSave) {
+				m_pendingObjectIndex = typekey;
+				m_activeModal = ModalType::CHANGE_OBJECT;
 			}
-			ImGui::EndListBox();
+			else {
+				changeObject(typekey);
+			}
 		}
 	}
 	else {
@@ -536,7 +568,9 @@ void EditorGui::drawRightSidebar()
 	if (m_selectedObjectIndex >= 0 && m_selectedTypeIndex >= 0) {
 		AbstractEditor* currentEditor = getCurrentEditor();
 		if (currentEditor) {
+			if (m_simulationOn) ImGui::BeginDisabled();
 			currentEditor->onDraw();
+			if (m_simulationOn) ImGui::EndDisabled();
 		}
 	}
 	else {
@@ -552,8 +586,7 @@ void EditorGui::drawModals()
 	if (m_activeModal == ModalType::RENAME) { ImGui::OpenPopup("Rename Instance"); m_activeModal = ModalType::NONE; m_modalIndex = getModalIndex(m_selectedTypeIndex, std::string(m_buffer)); }
 	if (m_activeModal == ModalType::DELETE) { ImGui::OpenPopup("Confirm Deletion"); m_activeModal = ModalType::NONE; }
 	if (m_activeModal == ModalType::ERROR) { ImGui::OpenPopup("Error"); m_activeModal = ModalType::NONE; }
-	if (m_activeModal == ModalType::EXIT || m_activeModal == ModalType::CHANGE_MODE 
-		|| m_activeModal == ModalType::CHANGE_TYPE || m_activeModal == ModalType::CHANGE_OBJECT) { 
+	if (m_activeModal == ModalType::EXIT || m_activeModal == ModalType::CHANGE_TYPE || m_activeModal == ModalType::CHANGE_OBJECT) { 
 		ImGui::OpenPopup("Unsaved Changes"); 
 		m_previousModal = m_activeModal;
 		m_activeModal = ModalType::NONE; 
@@ -570,7 +603,7 @@ void EditorGui::drawModals()
 				snprintf(m_buffer, sizeof(m_buffer), newName.c_str());
 			}
 		}
-		else if (m_selectedTypeIndex == GameType::TYPE_BODY) {
+		else if (m_selectedTypeIndex == GameType::TYPE_BODY || m_selectedTypeIndex == GameType::TYPE_PART_ANIM) {
 			if (drawCombo(m_modalIndex, TypeHelper::bodyTypes, "Body Type")) {
 				std::string newName = PathHelper::newObjectName(static_cast<GameType>(m_selectedTypeIndex), namePrefix);
 				snprintf(m_buffer, sizeof(m_buffer), newName.c_str());
@@ -597,7 +630,6 @@ void EditorGui::drawModals()
 				}
 				if (currentEditor) {
 					bool success = false;
-					getLevel().setAmbientColor(glm::vec3(1.0f));
 					if (currentEditor->create(newPath, m_modalIndex)) {
 						currentEditor->update();
 						if (currentEditor->save()) {
@@ -752,9 +784,6 @@ void EditorGui::drawModals()
 				else if (m_previousModal == ModalType::CHANGE_OBJECT) {
 					changeObject(m_pendingObjectIndex);
 				}
-				else if (m_previousModal == ModalType::CHANGE_MODE) {
-					changeMode();
-				}
 				else if (m_previousModal == ModalType::EXIT) {
 					m_parent.setScreenState(NS2::ScreenState::CHANGE_PREVIOUS);
 				}
@@ -777,9 +806,6 @@ void EditorGui::drawModals()
 			else if (m_previousModal == ModalType::CHANGE_OBJECT) {
 				changeObject(m_pendingObjectIndex);
 			}
-			else if (m_previousModal == ModalType::CHANGE_MODE) {
-				changeMode();
-			}
 			else if (m_previousModal == ModalType::EXIT) {
 				m_parent.setScreenState(NS2::ScreenState::CHANGE_PREVIOUS);
 			}
@@ -793,30 +819,13 @@ void EditorGui::drawModals()
 	}
 }
 
-void EditorGui::changeMode()
-{
-	if (m_onLevel) {
-		if (!m_levelEditor) {
-			m_levelEditor = std::make_unique<LevelEditor>(*this);
-		}
-		m_selectedTypeIndex = -1;
-		m_selectedObjectIndex = -1;
-	}
-	else {
-
-	}
-	m_needSave = false;
-	m_activeTool = ToolType::SELECT;
-	m_debugMask = DebugType::DEBUG;
-}
-
-
 void EditorGui::changeType(int index)
 {
 	if (index < 0 && index >= m_editors.size()) {
 		return;
 	}
 	m_needSave = false;
+	m_simulationOn = false;
 	m_selectedTypeIndex = index;
 	m_selectedObjectIndex = -1; // Reset selection index when type changes
 	m_activeTool = ToolType::SELECT;
@@ -839,7 +848,9 @@ void EditorGui::changeObject(int index)
 			m_activeModal = ModalType::ERROR;
 		}
 		else {
-			getLevel().setAmbientColor(glm::vec3(1.0f));
+			m_simulationOn = false;
+			setCameraScale(1.0f);
+			setCameraPos(getScreenCenter());
 			currentEditor->update();
 		}
 	}
@@ -861,37 +872,48 @@ void EditorGui::loadObjectTypes(int typeIndex)
 void EditorGui::handleInputEvent()
 {
 	AbstractEditor* currentEditor = getCurrentEditor();
-	bool isOverBackground = ImGui::IsWindowHovered(ImGuiHoveredFlags_RootWindow);
+	m_mouseOnGame = ImGui::IsWindowHovered(ImGuiHoveredFlags_RootWindow);
 
-	if (!isOverBackground || currentEditor == nullptr) {
+	if (!m_mouseOnGame || currentEditor == nullptr) {
 		return;
 	}
 
 	ImGuiIO& io = ImGui::GetIO();
+	glm::vec2 currentWorldPos = getWorldCoord(ImGui::GetMousePos());
+	m_ctrlPressed = io.KeyCtrl;
 
+	if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+		m_lastDragWorldPos = currentWorldPos;
+		m_isDragging = false;
+		currentEditor->select(currentWorldPos);
+	}
 	if (ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
-		if (ImGui::IsMouseDragging(ImGuiMouseButton_Left)) {
+		if (m_isDragging || ImGui::IsMouseDragging(ImGuiMouseButton_Left)) {
+			m_isDragging = true;
+
 			if (m_activeTool == ToolType::MOVE || m_activeTool == ToolType::RESIZE
 				|| m_activeTool == ToolType::PLACE || m_activeTool == ToolType::COPY
 				|| m_activeTool == ToolType::ROTATE) {
-				ImVec2 dragDelta = ImGui::GetMouseDragDelta(ImGuiMouseButton_Left);
-				currentEditor->drag(glm::vec2(dragDelta.x, -dragDelta.y));
-				ImGui::ResetMouseDragDelta(ImGuiMouseButton_Left);
+				glm::vec2 worldDelta = currentWorldPos - m_lastDragWorldPos;
+				if (worldDelta.x != 0.0f || worldDelta.y != 0.0f) {
+					currentEditor->drag(worldDelta, currentWorldPos);
+					m_lastDragWorldPos = currentWorldPos;
+				}
 			}
-		}
-		else {
-			currentEditor->select(getWorldCoord(ImGui::GetMousePos()));
 		}
 	}
 	else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
-		currentEditor->dragOver(getWorldCoord(ImGui::GetMousePos()));
+		if (m_isDragging) {
+			currentEditor->dragOver(currentWorldPos);
+			m_isDragging = false;
+		}
 	}
-	else if (ImGui::IsMouseDown(ImGuiMouseButton_Right)) {
-		currentEditor->action(getWorldCoord(ImGui::GetMousePos()));
+	else if (ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
+		currentEditor->action(currentWorldPos);
 	}
 	else if (io.MouseDelta.x != 0.0f || io.MouseDelta.y != 0.0f) {
 		if (m_activeTool == ToolType::PLACE || m_activeTool == ToolType::COPY) {
-			currentEditor->move(glm::vec2(io.MouseDelta.x, -io.MouseDelta.y));
+			currentEditor->move(currentWorldPos);
 		}
 	}
 	else if (io.MouseWheel != 0.0f) {
@@ -910,7 +932,7 @@ std::string EditorGui::getNamePrefix(int typeIndex, int objectIndex) const
 	if (typeIndex == GameType::TYPE_PART) {
 		return TypeHelper::partTypes[objectIndex] + "_";
 	}
-	else if (typeIndex == GameType::TYPE_BODY) {
+	else if (typeIndex == GameType::TYPE_BODY || typeIndex == GameType::TYPE_PART_ANIM) {
 		return TypeHelper::bodyTypes[objectIndex] + "_";
 	}
 	return "";
@@ -918,9 +940,18 @@ std::string EditorGui::getNamePrefix(int typeIndex, int objectIndex) const
 
 unsigned int EditorGui::getModalIndex(int typeIndex, const std::string& name) const
 {
-	for (const auto& [typeKey, typeName] : TypeHelper::partTypes) {
-		if (name.find(typeName + "_") == 0) {
-			return typeKey;
+	if (typeIndex == GameType::TYPE_PART) {
+		for (const auto& [typeKey, typeName] : TypeHelper::partTypes) {
+			if (name.find(typeName + "_") == 0) {
+				return typeKey;
+			}
+		}
+	}
+	else if (typeIndex == GameType::TYPE_BODY || typeIndex == GameType::TYPE_PART_ANIM) {
+		for (const auto& [typeKey, typeName] : TypeHelper::bodyTypes) {
+			if (name.find(typeName + "_") == 0) {
+				return typeKey;
+			}
 		}
 	}
 	return 0;
@@ -1006,8 +1037,52 @@ bool EditorGui::drawCombo(unsigned char& currentValue, const std::unordered_map<
 void EditorGui::drawCheckbox(const char* name, int& mask, int flag)
 {
 	bool is_active = (mask & flag) != 0;
-	if (ImGui::Checkbox(name, &is_active)) {
-		if (is_active) mask |= flag;  // Turn bit ON (set to true)
+	if (ImGui::Selectable(name, is_active, 0, ImVec2(60.0f, 0.0f))) {
+		if (!is_active) mask |= flag;  // Turn bit ON (set to true)
 		else mask &= ~flag; // Turn bit OFF (set to false)
 	}
+}
+
+bool EditorGui::drawGameType(int selected, int& key)
+{
+	bool result = false;
+	std::string previewText;
+	if (selected < 0 || selected >= GameType::TYPE_COUNT)
+		previewText = "-- Select Type --";
+	else
+		previewText = TypeHelper::gameTypes[selected];
+
+	ImGui::SetNextItemWidth(-1.0f);
+	if (ImGui::BeginCombo("##HideTypes", previewText.c_str())) {
+		for (const auto& [typeKey, typeName] : m_objectTypes) {
+			bool isSelected = selected == typeKey;
+			if (ImGui::Selectable(typeName.c_str(), isSelected) && !isSelected) {
+				key = typeKey;
+				result = true;
+			}
+			if (isSelected) {
+				ImGui::SetItemDefaultFocus();
+			}
+		}
+		ImGui::EndCombo();
+	}
+	return result;
+}
+
+bool EditorGui::drawObjects(int selectedType, int selectedObject, int& key)
+{
+	bool result = false;
+	const auto& objects = getObjects(selectedType);
+	if (ImGui::BeginListBox("##HideObjects", ImVec2(-1.0f, -1.0f))) {
+		for (int i = 0; i < (int)objects.size(); i++) {
+			bool isSelected = (selectedObject == i);
+			std::string listLabel = PathHelper::getFileName(objects[i]);
+			if (ImGui::Selectable(listLabel.c_str(), isSelected) && !isSelected) {
+				key = i;
+				result = true;
+			}
+		}
+		ImGui::EndListBox();
+	}
+	return result;
 }

@@ -14,6 +14,7 @@ namespace NS2 {
 
 	void FPSLimiter::setMaxFPS(float maxFPS) {
 		m_maxFPS = maxFPS;
+		m_targetFrameTime = 1000.0f / m_maxFPS;
 	}
 
 	void FPSLimiter::begin() {
@@ -23,9 +24,8 @@ namespace NS2 {
 	void FPSLimiter::end() {
 		calculateFPS();
 
-		float targetFrameTime = 1000.0f / m_maxFPS;
-		if (m_frameTime < targetFrameTime) {
-			float delayTime = targetFrameTime - m_frameTime;
+		if (m_frameTime < m_targetFrameTime) {
+			float delayTime = m_targetFrameTime - m_frameTime;
 			SDL_Delay(static_cast<Uint32>(delayTime));
 		}
 		// update the frame time so that it reflects the real elapsed time

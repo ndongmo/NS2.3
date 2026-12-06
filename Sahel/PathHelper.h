@@ -20,7 +20,7 @@
 #define SAVEPATH "../Saves/"
 #define UTILSPATH "../Utils/"
 #define LEVELPATH "../Levels/"
-#define FONTPATH "../Gui/fonts/"
+#define FONTPATH "../Fonts/"
 #define MUSICPATH "../Musics/"
 #define SOUNDPATH "../Sounds/"
 #define OBJECTPATH "../Objects/"

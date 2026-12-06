@@ -32,7 +32,7 @@ public:
 	virtual void drawDebug(EntityRenderer& renderer, const glm::vec4& box) override;
 	virtual void getInfo(std::string& name, glm::vec2& pos, glm::vec2& size, glm::vec2& scale, float& angle) override;
 	virtual void select(glm::vec2 point) override;
-	virtual void drag(glm::vec2 delta) override;
+	virtual void drag(glm::vec2 delta, glm::vec2 point) override;
 	virtual void action(glm::vec2 point) override;
 
 private:

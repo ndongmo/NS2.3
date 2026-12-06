@@ -49,6 +49,8 @@ bool BodyEditor::create(const std::string& path, unsigned int type)
 
 void BodyEditor::update()
 {
+	m_selectedJointIndex = -1;
+	m_selectedPartIndex = -1;
 	m_body.setCenter(m_parent.getScreenCenter());
 	m_parent.setDebug(DebugType::BODY | DebugType::DRAW_PART | DebugType::COLL_PART | DebugType::SELECTED);
 }
@@ -265,14 +267,14 @@ bool BodyEditor::save()
 
 void BodyEditor::draw(EntityRenderer& renderer, const glm::vec4& box)
 {
-	m_body.draw(renderer.getSpriteBatch());
+	renderer.draw(m_body);
 }
 
 void BodyEditor::drawDebug(TileRenderer& renderer, const glm::vec4& box)
 {
 	if (m_parent.debug(DebugType::DRAW_PART)) {
 		for (const auto& part : m_body.m_parts) {
-			part.getDrawShape().drawDebug(renderer.getDebugRenderer(), renderer.getDebugColor());
+			renderer.drawDebug(part.getDrawShape());
 		}
 	}
 }
@@ -318,7 +320,7 @@ void BodyEditor::select(glm::vec2 point)
 	}
 }
 
-void BodyEditor::drag(glm::vec2 delta)
+void BodyEditor::drag(glm::vec2 delta, glm::vec2 point)
 {
 	if (m_selectedPartIndex >= 0) {
 		if (m_parent.isActiveTool(ToolType::MOVE)) {

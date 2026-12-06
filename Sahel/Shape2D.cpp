@@ -306,56 +306,6 @@ void Shape2D::setPoint(unsigned int index, glm::vec2 point)
 		m_center = getCentroid();
 	}
 }
-
-bool Shape2D::resize(const glm::vec2& target, const glm::vec2& init, float r)
-{
-	if (m_type == Shape2DType::CIRCLE)
-	{
-		if (MathUtils::isCircleCircleCollide(m_center, init, getHalfWidth(), r)) {
-			float d = computeDist(target, init);
-			m_dimensions.x += d;
-			m_dimensions.y += d;
-			return true;
-		}
-	}
-	else
-	{
-		const size_t sz = m_points.size();
-		for (size_t i = 1; i < sz; i++) {
-			if (MathUtils::isLineCircleCollide(m_points[i - 1], m_points[i], init, r)) {
-				move(static_cast<unsigned int>(i - 1), static_cast<unsigned int>(i), computeDist(target, init));
-				return true;
-			}
-		}
-		if (sz > 0 && MathUtils::isLineCircleCollide(m_points[sz - 1], m_points[0], init, r)) {
-			move(static_cast<unsigned int>(sz - 1), 0, computeDist(target, init));
-			return true;
-		}
-	}
-	return false;
-}
-
-float Shape2D::computeDist(const glm::vec2& target, const glm::vec2& init)
-{
-	float dist = glm::distance(init, target);
-	if (glm::distance(init, m_center) > glm::distance(target, m_center))
-		dist = -dist;
-	return dist;
-}
-void Shape2D::move(unsigned int p1, unsigned int p2, float dist)
-{
-	float diff_x = m_points[p2].x - m_points[p1].x;
-	float diff_y = m_points[p2].y - m_points[p1].y;
-	float angle = std::atan2f(diff_x, diff_y);
-	float dist_x = dist * cosf(angle);
-	float dist_y = -dist * sinf(angle);
-	glm::vec2 dist_s(roundf(dist_x), roundf(dist_y));
-	m_points[p1] += dist_s;
-	m_points[p2] += dist_s;
-	if (dist_s.x != 0.0f) m_dimensions.x += roundf(dist);
-	if (dist_s.y != 0.0f) m_dimensions.y += roundf(dist);
-	m_center = getCentroid();
-}
 std::ostream& operator<<(std::ostream& os, const Shape2D& s)
 {
 	os << (TypeHelper::getShapeType(s.m_type)) << "[";
@@ -431,27 +381,6 @@ void Shape2D::incrPos(glm::vec2 pos)
 		p += pos;
 	}
 	m_center += pos;
-}
-void Shape2D::setPos(glm::vec2 pos)
-{
-	if (m_type == Shape2DType::CIRCLE) {
-		m_center = pos;
-	}
-	else {
-		incrPos(pos - glm::vec2(getMinX(), getMinY()));
-	}
-}
-void Shape2D::setCenter(glm::vec2 center)
-{
-	incrPos(center - m_center);
-}
-void Shape2D::setAngle(float angle)
-{
-	rotate(-m_angle + angle);
-}
-void Shape2D::setAngle(float angle, glm::vec2 pos)
-{
-	rotate(-m_angle + angle, pos);
 }
 void Shape2D::setCircle(float centerX, float centerY, float radius)
 {

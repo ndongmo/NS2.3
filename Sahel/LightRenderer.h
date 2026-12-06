@@ -26,7 +26,4 @@ public:
 	LightRenderer(NS2::SpriteBatch& spriteBatch, NS2::DebugRenderer& debugRenderer);
 	virtual void render(Level& level, const glm::vec4& box)override;
 	virtual void renderDebug(Level& level, const glm::vec4& box)override;
-
-	void render(const Light& light);
-	void renderDebug(const Light& light);
 };

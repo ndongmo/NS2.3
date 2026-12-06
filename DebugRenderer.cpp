@@ -112,20 +112,25 @@ namespace NS2
 
 	void DebugRenderer::drawBox(glm::vec4 destRect, ColorRGBA8 color)
 	{
+		drawBox(destRect.x, destRect.y, destRect.z, destRect.w, color);
+	}
+
+	void DebugRenderer::drawBox(float x, float y, float w, float h, ColorRGBA8 color)
+	{
 		size_t i = m_vertices.size();
 		m_vertices.resize(i + 4);
 
-		m_vertices[i].position.x = destRect.x;
-		m_vertices[i].position.y = destRect.y + destRect.w;
+		m_vertices[i].position.x = x;
+		m_vertices[i].position.y = y + h;
 
-		m_vertices[i + 1].position.x = destRect.x;
-		m_vertices[i + 1].position.y = destRect.y;
+		m_vertices[i + 1].position.x = x;
+		m_vertices[i + 1].position.y = y;
 
-		m_vertices[i + 2].position.x = destRect.x + destRect.z;
-		m_vertices[i + 2].position.y = destRect.y;
+		m_vertices[i + 2].position.x = x + w;
+		m_vertices[i + 2].position.y = y;
 
-		m_vertices[i + 3].position.x = destRect.x + destRect.z;
-		m_vertices[i + 3].position.y = destRect.y + destRect.w;
+		m_vertices[i + 3].position.x = x + w;
+		m_vertices[i + 3].position.y = y + h;
 
 		for (size_t j = i; j < i + 4; j++)
 		{
@@ -139,6 +144,11 @@ namespace NS2
 		m_indices.push_back(idx + 1); m_indices.push_back(idx + 2);
 		m_indices.push_back(idx + 2); m_indices.push_back(idx + 3);
 		m_indices.push_back(idx + 3); m_indices.push_back(idx);
+	}
+
+	void DebugRenderer::drawBox(glm::vec2 pos, float w, float h, ColorRGBA8 color)
+	{
+		drawBox(pos.x, pos.y, w, h, color);
 	}
 
 	void DebugRenderer::drawCircle(glm::vec2 center, ColorRGBA8 color, float radius)

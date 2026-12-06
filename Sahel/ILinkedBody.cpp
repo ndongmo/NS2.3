@@ -57,10 +57,3 @@ void ILinkedBody::lsetCenter(glm::vec2 center)
 		else ldetach(link);
 	}
 }
-void ILinkedBody::lsetAngle(float angle, glm::vec2 pos)
-{
-	for (ITransform* link : m_links) {
-		if (link != nullptr) link->setAngle(angle, pos);
-		else ldetach(link);
-	}
-}
